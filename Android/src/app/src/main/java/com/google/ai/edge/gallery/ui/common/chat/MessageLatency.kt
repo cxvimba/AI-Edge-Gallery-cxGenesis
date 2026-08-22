@@ -29,14 +29,26 @@ import com.google.ai.edge.gallery.ui.common.humanReadableDuration
 
 /** Composable function to display the latency of a chat message, if available. */
 @Composable
-fun LatencyText(message: ChatMessage) {
-  if (message.latencyMs >= 0) {
-    Text(
-      message.latencyMs.humanReadableDuration(),
-      modifier = Modifier.alpha(0.5f).testTag("latency_label"),
-      style = MaterialTheme.typography.labelSmall,
-    )
+fun LatencyText(message: ChatMessage, modifier: Modifier = Modifier) {
+  if (message.latencyMs <= 0L) return
+
+  val latencySeconds = message.latencyMs / 1000f
+  val latencyStr = "%.1f с".format(latencySeconds)
+
+  val speedStr = if (message is ChatMessageText && message.content.isNotEmpty() && latencySeconds > 0) {
+    val estimatedTokens = (message.content.length / 3.5f).toInt().coerceAtLeast(1)
+    val tokensPerSec = estimatedTokens / latencySeconds
+    " • %.1f ток/с".format(tokensPerSec)
+  } else {
+    ""
   }
+
+  Text(
+    text = "$latencyStr$speedStr",
+    style = MaterialTheme.typography.labelSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+    modifier = modifier,
+  )
 }
 
 // @Preview(showBackground = true)

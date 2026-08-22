@@ -1,0 +1,692 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright 2025 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<resources>
+    <string name="about_this_update">Об этом обновлении</string>
+    <string name="all">Все</string>
+    <string name="add">Добавить</string>
+    <string name="added">Добавлено</string>
+    <string name="add_audio">+Аудио</string>
+    <string name="aicore_access_panel_title">У вас пока нет доступа к этой модели. Выполните указанные шаги и вернитесь после завершения.</string>
+    <string name="aicore_access_panel_button">Открыть инструкцию</string>
+    <string name="aicore_image_limit_message">Текущая модель поддерживает только 1 изображение на чат. Чтобы отправить другое изображение, создайте новый чат.</string>
+    <string name="model_not_support_image_message">Текущая модель не поддерживает ввод изображений.</string>
+    <string name="model_not_support_audio_message">Текущая модель не поддерживает аудиоввод.</string>
+    <string name="image_limit_ignored_message">Некоторые изображения были пропущены из-за лимита.</string>
+    <string name="aichat_initializing_title">Инициализация модели</string>
+    <string name="aichat_initializing_content">Подождите, это может занять около 1 минуты</string>
+    <string name="app_intro">Откройте мир локальных нейросетей от</string>
+    <string name="app_name" translatable="false">Google AI Edge Gallery</string>
+    <string name="app_name_first_part" translatable="false">Google AI</string>
+    <string name="app_name_second_part" translatable="false">Edge Gallery</string>
+    <string name="askimage_emptystate_title" translatable="false">Ask Image</string>
+    <string name="askimage_emptystate_content">Чтобы начать, нажмите + внизу, чтобы прикрепить изображение (до 10 на чат), и введите вопрос к нему!</string>
+    <string name="askimage_emptystate_content_aicore">Чтобы начать, нажмите + внизу, чтобы прикрепить изображение (макс. 1 на чат), и введите вопрос к нему!</string>
+    <string name="askaudio_emptystate_title" translatable="false">Audio Scribe</string>
+    <string name="askaudio_emptystate_content">Чтобы начать, нажмите + внизу, чтобы добавить аудиозапись (1 запись до 30 секунд), и введите запрос для расшифровки или перевода!</string>
+    <string name="gallery_news_notification_title">Новости галереи</string>
+    <string name="baseline">Базовый</string>
+    <string name="basic_info">Основная информация</string>
+    <string name="benchmark" translatable="false">Benchmark</string>
+    <string name="benchmark_comparison_help_title">Как сравнивать результаты бенчмарков</string>
+    <string name="benchmark_comparison_help_content">Сравнивайте тесты, нажимая на метку **Базовый** на карточке любого результата. Мы автоматически рассчитаем и покажем процентную разницу во **всех остальных** карточках.</string>
+    <string name="benchmark_model">Тестирование модели</string>
+    <string name="benchmark_results">Результаты тестов</string>
+    <string name="benchmark_no_results">Нет результатов тестов</string>
+    <string name="benchmark_tokens_limit_message">Убедитесь, что сумма токенов prefill и decode не превышает лимит модели (%1$d из %2$d)</string>
+    <string name="best_overall">Лучший выбор</string>
+    <string name="model_list_experimental_label">ЭКСПЕРИМЕНТАЛЬНО</string>
+    <string name="cancel">Отмена</string>
+    <string name="category_unlabeled">Без категории</string>
+    <string name="category_llm">LLM</string>
+    <string name="category_agents">Агенты</string>
+    <string name="category_classical_ml">Классический ML</string>
+    <string name="category_experimental">Экспериментальные</string>
+    <string name="chat_textinput_placeholder">Введите сообщение…</string>
+    <string name="chat_you">Вы</string>
+    <string name="chat_llm_agent_name">LLM</string>
+    <string name="show_thinking">Показать ход мыслей</string>
+    <string name="checking_access">Проверка доступа...</string>
+    <string name="close">Закрыть</string>
+    <string name="collapse_all">Свернуть все</string>
+    <string name="discard">Сбросить</string>
+    <string name="discard_changes_dialog_title">Сбросить изменения?</string>
+    <string name="discard_changes_dialog_content">У вас есть несохраненные изменения. Вы уверены, что хотите сбросить их?</string>
+    <string name="delete_benchmark_result_dialog_title">Удалить результат теста</string>
+    <string name="delete_benchmark_result_dialog_content">Вы уверены, что хотите удалить этот результат теста?</string>
+    <string name="error">Ошибка</string>
+    <string name="confirm_delete_model_dialog_title">Удалить загрузку</string>
+    <string name="confirm_delete_model_dialog_content">Вы уверены, что хотите удалить скачанную модель \"%s\"?</string>
+    <string name="conversation_reset_message">Контекст диалога сброшен</string>
+    <string name="engin_reset_message">Движок модели перезапущен</string>
+    <string name="chat_agent_agent_name">Агент</string>
+    <string name="chat_generic_agent_name">Модель</string>
+    <string name="chat_generic_result_name">Результат</string>
+    <string name="clear">Очистить</string>
+    <string name="collect">Собрать</string>
+    <string name="color">Цвет</string>
+    <string name="config_dialog_tab_model_configs">Настройки модели</string>
+    <string name="config_dialog_tab_system_prompt">Системный промпт</string>
+    <string name="config_dialog_title">Конфигурация</string>
+    <string name="benchmark_config_dialog_title">Параметры бенчмарка</string>
+    <string name="start">Старт</string>
+    <string name="continue_button_label">Продолжить</string>
+    <string name="conversation_history">История диалогов</string>
+    <string name="copy">Копировать</string>
+    <string name="create">Создать</string>
+    <string name="delete">Удалить</string>
+    <string name="description_required">Описание*</string>
+    <string name="disabled">Отключено</string>
+    <string name="dismiss">Отклонить</string>
+    <string name="done">Готово</string>
+    <string name="download">Скачать</string>
+    <string name="downloaded_size">%1$s скачано</string>
+    <string name="drawer_settings_label">Настройки</string>
+    <string name="drawer_settings_description">Управление настройками приложения</string>
+    <string name="drawer_models_label">Модели</string>
+    <string name="drawer_models_description">Поиск, запуск и тестирование моделей</string>
+    <string name="drawer_notifications_label">Уведомления</string>
+    <string name="drawer_notifications_description">Просмотр запланированных уведомлений</string>
+    <string name="notifications_title">Уведомления</string>
+    <string name="notifications_empty_state">Нет запланированных уведомлений</string>
+    <string name="notifications_delete_dialog_title">Удалить уведомление</string>
+    <string name="notifications_delete_dialog_content">Вы уверены, что хотите удалить запланированное уведомление \"%s\"?</string>
+    <string name="notifications_time_label">Время: %s</string>
+    <string name="notifications_date_label">Дата: %s</string>
+    <string name="notifications_repeat_daily">Ежедневно</string>
+    <string name="notifications_repeat_one_time">Однократно</string>
+    <string name="edit">Изменить</string>
+    <string name="edit_secret">Изменить ключ</string>
+    <string name="enter_instruction">Введите инструкцию</string>
+    <string name="expand_all">Развернуть все</string>
+    <string name="failed_to_save">Ошибка сохранения</string>
+    <string name="flashlight_off_message">Фонарик выключен.</string>
+    <string name="flashlight_on_message">Фонарик включен.</string>
+    <string name="function_name">Имя функции</string>
+    <string name="generate_and_copy">Сгенерировать и скопировать</string>
+    <string name="grant_permissions">Предоставить разрешения</string>
+    <string name="grant_record_audio_permission">Разрешить запись аудио</string>
+    <string name="hold_down_to_talk">Удерживайте для записи</string>
+    <string name="input_history">История ввода</string>
+    <string name="instructions">Инструкции</string>
+    <string name="introducing">Представляем</string>
+    <string name="invalid_response">Некорректный ответ</string>
+    <string name="learn_more">Подробнее и лицензия модели</string>
+    <string name="listening">Слушаю...</string>
+    <string name="litert_community_label">Сообщество LiteRT</string>
+    <string name="loading_model_list">Загрузка списка моделей...</string>
+    <string name="logs_viewer_filter_text_input_placeholder">Фильтр логов</string>
+    <string name="logs_viewer_title">Просмотр логов</string>
+    <string name="logs_viewer_no_matching_logs">Нет логов, соответствующих фильтру</string>
+    <string name="memory_warning_content">Выбранная модель может превысить объем оперативной памяти вашего устройства, что может вызвать сбой. Для стабильной работы рекомендуем выбрать модель меньшего размера.</string>
+    <string name="memory_warning_proceed_anyway">Все равно продолжить</string>
+    <string name="memory_warning_title">Предупреждение о памяти</string>
+    <string name="max_tokens_warning_message">Установка лимита более 10 000 токенов на GPU может привести к нестабильной работе.</string>
+    <string name="model_is_initializing_msg">Инициализация модели…</string>
+    <string name="model_list_imported_models_title">Импортированные модели</string>
+    <plurals name="model_list_number_of_models_available">
+        <item quantity="one">%d модель доступна</item>
+        <item quantity="few">%d модели доступны</item>
+        <item quantity="many">%d моделей доступно</item>
+        <item quantity="other">%d моделей доступно</item>
+    </plurals>
+    <string name="model_list_recommended_models_title">Рекомендуемые модели</string>
+    <string name="model_manager">Менеджер моделей</string>
+    <string name="model_manager_select_task_title">Выберите задачу для запуска</string>
+    <string name="model_not_downloaded_msg">Модель еще не скачана</string>
+    <string name="name">Название</string>
+    <string name="no_cutouts_collected">Нет сохраненных элементов</string>
+    <string name="notification_content_fail">Не удалось скачать модель "%s"</string>
+    <string name="notification_content_success">Модель "%s" успешно скачана</string>
+    <string name="notification_title_fail">Ошибка скачивания модели</string>
+    <string name="notification_title_success">Модель скачана</string>
+    <string name="ok">ОК</string>
+    <string name="paste_from_clipboard">Вставить из буфера</string>
+    <string name="pick_from_album">Выбрать из галереи</string>
+    <string name="promo_gemma4_available">Gemma 4: уже доступна</string>
+    <string name="promo_gemma4_description">Созданная на передовых технологиях Gemini, Gemma 4 приносит продвинутый ИИ прямо на ваши мобильные устройства.</string>
+    <string name="promo_read_more">Подробнее</string>
+    <string name="preview">Предпросмотр</string>
+    <string name="release_to_send">Отпустите для отправки</string>
+    <string name="replace">Заменить</string>
+    <string name="results">Результаты</string>
+    <string name="reset">Сброс</string>
+    <string name="reset_note">Нажатие «Сброс» перезапустит только движок LiteRT-LM. Прогресс диалога не пострадает.</string>
+    <string name="resetting_engine">Перезапуск движка...</string>
+    <string name="restore_default">По умолчанию</string>
+    <string name="reinitializing_description">Прогресс не пострадает</string>
+    <string name="run">Запуск</string>
+    <string name="running">Выполняется...</string>
+    <plurals name="runs">
+        <item quantity="one">%d запуск</item>
+        <item quantity="few">%d запуска</item>
+        <item quantity="many">%d запусков</item>
+        <item quantity="other">%d запусков</item>
+    </plurals>
+    <string name="run_again">Запустить снова</string>
+    <string name="run_benchmark">Запустить бенчмарк</string>
+    <string name="run_benchmark_confirmation_msg">Этот процесс обычно занимает несколько минут и не может быть прерван. Продолжить?</string>
+    <string name="running_benchmark_msg">Выполняется бенчмарк модели...</string>
+    <string name="save">Сохранить</string>
+    <string name="secret">Ключ</string>
+    <string name="select_downloaded_model">Выберите скачанную модель</string>
+    <string name="select_model">Выберите модель</string>
+    <string name="selected_count">Выбрано: %d</string>
+    <string name="settings_dialog_tos_title">Условия использования</string>
+    <string name="settings_dialog_view_app_terms_of_service">Условия использования приложения</string>
+    <string name="settings_dialog_gemma_prohibited_use_policy">Политика допустимого использования Gemma</string>
+    <string name="settings_dialog_firebase_analytics_title">Firebase Analytics</string>
+    <string name="settings_dialog_firebase_analytics_description">Отправлять анонимные данные об использовании для улучшения приложения</string>
+    <string name="share">Поделиться</string>
+    <string name="slide_up_to_cancel">Проведите вверх для отмены</string>
+    <string name="system_prompt_placeholder">Введите системные инструкции (например: «Ты — универсальный помощник. Отвечай точно, развернуто и в профессиональном тоне.»)</string>
+    <string name="system_prompt_updated">Системный промпт обновлен</string>
+    <string name="submit">Отправить</string>
+    <string name="take_a_picture">Сделать фото</string>
+    <string name="tap_to_change_color">Нажмите, чтобы изменить цвет</string>
+    <string name="tap_to_see_value">Нажмите на график для просмотра значений</string>
+    <string name="test">Тест</string>
+    <string name="text_image_generation_text_field_placeholder">Введите промпт…</string>
+    <string name="text_input_placeholder_llm_chat">Введите сообщение…</string>
+    <string name="tos_dialog_title_app">Добро пожаловать в Google AI Edge Gallery</string>
+    <string name="tos_dialog_body">Используя это приложение, вы соглашаетесь с [Условиями использования Google](https://policies.google.com/terms?hl=ru).\n\nПриложение может собирать обезличенные данные об использовании для улучшения стабильности. Данные обрабатываются в соответствии с [Политикой конфиденциальности Google](https://policies.google.com/privacy?hl=ru).\n\nИспользование каждой модели регулируется условиями соответствующей лицензии.</string>
+    <string name="tos_dialog_title_gemma">Условия использования Gemma</string>
+    <string name="tos_dialog_accept_and_continue_button_label">Принять и продолжить</string>
+    <string name="tos_dialog_agree_and_continue_button_label">Согласиться и продолжить</string>
+    <string name="try_it">Попробовать</string>
+    <string name="turn_on_all">Включить все</string>
+    <string name="turn_off_all">Выключить все</string>
+    <string name="undo">Отменить</string>
+    <string name="use">Использовать</string>
+    <string name="unsupported_action">Действие не поддерживается</string>
+    <string name="set_screen_brightness_message">Я установил яркость экрана на %1$d%%.</string>
+    <string name="set_timer_message">Устанавливаю таймер на %1$d секунд.</string>
+    <string name="add_calendar_event_message">Добавляю «Встречу команды (10:00-11:00)» в ваш календарь.</string>
+    <string name="take_picture_message">Открываю камеру.</string>
+    <string name="mobile_actions_title" translatable="false">Mobile Actions</string>
+    <string name="mobile_actions_description">Управляйте смартфоном простыми голосовыми командами</string>
+    <string name="mobile_actions_supported_actions">Поддерживаемые примеры действий:</string>
+    <string name="mobile_actions_tab_model_response">Ответ модели</string>
+    <string name="mobile_actions_tab_function_called">Вызовы функций</string>
+    <string name="update">Обновить</string>
+    <string name="update_available">Доступно обновление</string>
+    <string name="view_results">Смотреть результаты</string>
+    <string name="view_console_logs">Просмотр логов консоли</string>
+    <string name="warming_up">подготовка…</string>
+    <string name="warning_no_function_call">Не удалось распознать команду. Попробуйте уточнить запрос.</string>
+    <string name="snackbar_no_function_call">Функция не распознана</string>
+    <string name="unknown_error">Неизвестная ошибка</string>
+    <string name="view">Просмотр</string>
+    <string name="view_in_full_screen">На весь экран</string>
+    <string name="snackbar_save_to_album_success">Сохранено в галерею</string>
+    <string name="snackbar_save_to_album_failed">Не удалось сохранить в галерею</string>
+    <string name="snackbar_copy_to_clipboard_success">Скопировано в буфер обмена</string>
+
+    <plurals name="parameter">
+        <item quantity="one">Параметр</item>
+        <item quantity="few">Параметра</item>
+        <item quantity="many">Параметров</item>
+        <item quantity="other">Параметров</item>
+    </plurals>
+    <string name="prompt_template_label_flash_on_off">Включить/выключить фонарик</string>
+    <string name="prompt_template_label_flash_on">Включить фонарик</string>
+    <string name="prompt_template_label_flash_off">Выключить фонарик</string>
+    <string name="prompt_template_label_create_contact">Создать контакт</string>
+    <string name="prompt_template_label_send_email">Отправить письмо</string>
+    <string name="prompt_template_label_create_calendar_event">Создать событие в календаре</string>
+    <string name="prompt_template_label_show_location_on_map">Показать место на карте</string>
+    <string name="prompt_template_label_open_wifi_settings">Открыть настройки Wi-Fi</string>
+
+    <!-- Strings for MobileActionsChallengeDialog -->
+    <string name="mobile_actions_challenge_title">Испытание тюнинга %s</string>
+    <string name="mobile_actions_challenge_subtitle">Соберите модель, чтобы запустить!</string>
+    <string name="mobile_actions_challenge_description">Это демо заблокировано. Чтобы разблокировать агента %s, вам необходимо скомпилировать модель самостоятельно по нашему открытому рецепту.</string>
+    <string name="mobile_actions_challenge_instructions_title">Инструкции:</string>
+    <string name="mobile_actions_challenge_instruction_1">1. <![CDATA[<b>На компьютере</b>]]> откройте <![CDATA[<a href="https://ai.google.dev/gemma/docs/mobile-actions">эту инструкцию</a>]]></string>
+    <string name="mobile_actions_challenge_instruction_2">2. Следуйте инструкциям, чтобы дообучить модель и конвертировать её в формат .litertlm.</string>
+    <string name="mobile_actions_challenge_instruction_3">3. Перенесите полученный файл на этот телефон.</string>
+    <string name="mobile_actions_challenge_instruction_4">4. Нажмите <![CDATA[<b>Загрузить модель</b>]]> ниже, чтобы разблокировать демо.</string>
+    <string name="mobile_actions_challenge_email_colab">Отправить инструкцию на почту</string>
+    <string name="mobile_actions_challenge_load_model">Загрузить модель</string>
+
+    <!-- Strings for skills -->
+    <string name="aichat_emptystate_title" translatable="false">AI Chat</string>
+    <string name="aichat_emptystate_content">Общайтесь с локальными нейросетями прямо на вашем устройстве.</string>
+    <string name="aichat_emptystate_support_image_audio">Поддержка до 10 изображений на чат и 1 аудиозаписи до 30 секунд.</string>
+    <string name="aichat_emptystate_support_image_aicore_audio">Поддержка 1 изображения на чат и 1 аудиозаписи до 30 секунд.</string>
+    <string name="aichat_emptystate_support_image">Поддержка до 10 изображений на чат.</string>
+    <string name="aichat_emptystate_support_image_aicore">Поддержка 1 изображения на чат.</string>
+    <string name="aichat_emptystate_support_audio">Поддержка 1 аудиозаписи до 30 секунд.</string>
+    <string name="add_script">Добавить скрипт</string>
+    <string name="add_default_script">Добавить стандартный скрипт</string>
+    <string name="add_skill">Добавить навык</string>
+    <string name="add_skill_option_view_community_skills_title">Навыки сообщества</string>
+    <string name="add_skill_option_view_community_skills_description">Изучите навыки от сообщества на GitHub Discussions</string>
+    <string name="add_skill_option_featured_list_title">Выбрать из рекомендуемых</string>
+    <string name="add_skill_option_featured_list_description">Добавить навык из каталога проверенных навыков сообщества</string>
+    <string name="add_skill_option_url_title">Загрузить навык по URL</string>
+    <string name="add_skill_option_url_description">Введите веб-адрес каталога с навыком</string>
+    <string name="add_skill_option_local_title">Импортировать локальный навык</string>
+    <string name="add_skill_option_local_description">Импортировать папку с навыком из памяти устройства</string>
+    <string name="add_skill_option_skill_creator_title">Конструктор навыков</string>
+    <string name="add_skill_option_skill_creator_description">Создайте навык с нуля прямо в приложении</string>
+    <string name="add_skill_from_url_dialog_title">Добавить навык по URL</string>
+    <string name="add_skill_dialog_title_from_local_import">Импортировать локальный навык</string>
+    <string name="add_skill_dialog_subtitle_from_local_import">Пожалуйста, сначала скопируйте всю папку навыка в /sdcard/Download</string>
+    <string name="add_skill_manual_input_sheet_title">Создать навык</string>
+    <string name="agent_skills" translatable="false">Agent Skills</string>
+    <string name="disclaimer_dialog_content">Сторонние навыки не создаются и не проверяются Google. Google не несет ответственности за их содержимое или безопасность данных.\n\nБудьте осторожны и не передавайте конфиденциальную информацию, токены или API-ключи.\n\nИспользование любого навыка регулируется его условиями.</string>
+    <string name="disclaimer_dialog_title">Добавление стороннего навыка</string>
+    <string name="disclaimer_dialog_agree">Согласен</string>
+    <string name="delete_script_dialog_title">Удалить скрипт</string>
+    <string name="delete_skill_dialog_title">Удалить навык</string>
+    <string name="delete_skill_dialog_content">Вы уверены, что хотите удалить этот навык?</string>
+    <string name="delete_selected_skills_title">Удалить выбранные навыки</string>
+    <plurals name="delete_selected_skills_content">
+        <item quantity="one">Удалить %d выбранный навык?</item>
+        <item quantity="few">Удалить %d выбранных навыка?</item>
+        <item quantity="many">Удалить %d выбранных навыков?</item>
+        <item quantity="other">Удалить %d выбранных навыков?</item>
+    </plurals>
+    <plurals name="selected_custom_skills_count">
+        <item quantity="one">Выбран %d</item>
+        <item quantity="few">Выбрано %d</item>
+        <item quantity="many">Выбрано %d</item>
+        <item quantity="other">Выбрано %d</item>
+    </plurals>
+    <string name="built_in_skills_title">Встроенные навыки</string>
+    <string name="custom_skills_title">Пользовательские навыки</string>
+    <string name="describe_requirements">Опишите требования</string>
+    <string name="describe_input_data">Опишите входные данные</string>
+    <string name="describe_input_data_support_text">Имена полей должны совпадать с указанными в инструкциях.</string>
+    <string name="describe_output_data">Опишите выходные данные</string>
+    <string name="duplicated_script_name">Скрипт с таким именем уже существует</string>
+    <string name="enable_skill_dialog_content">Пожалуйста, включите навык, нажав кнопку «Навыки» ниже</string>
+    <string name="edit_skill">Редактировать навык</string>
+    <string name="enter_skill_url">Введите URL корневого каталога навыка</string>
+    <string name="featured_skills_title">Рекомендуемые навыки</string>
+    <string name="featured_skills_description">Каталог проверенных навыков от сообщества</string>
+    <string name="generate_llm_prompt_title">Генерация промпта для LLM</string>
+    <string name="generate_llm_prompt_button_label">LLM промпт</string>
+    <string name="learn_how_to_write_skills">Как писать свои навыки</string>
+    <string name="loading_skills_allowlist">Загрузка каталога навыков...</string>
+    <string name="manage_skills">Управление навыками</string>
+    <string name="manage_skills_description">Просмотр, создание и настройка ваших навыков</string>
+    <string name="skill_limit_warning">Включение более %s навыков одновременно может снизить производительность.</string>
+    <string name="no_directory_selected">Папка не выбрана</string>
+    <string name="pick_skill_dir">Выберите корневую папку навыка</string>
+    <string name="prompt_copied_message">Промпт скопирован в буфер. Вставьте его в ваш любимый ИИ-чат для генерации кода и скопируйте код сюда.</string>
+    <string name="prompt_chip_kitchen_adventure">Кулинарные рецепты</string>
+    <string name="prompt_chip_calculate_hash">Вычислить хэш</string>
+    <string name="prompt_chip_query_wikipedia">Поиск в Википедии</string>
+    <string name="prompt_chip_plot_chart">Построить график</string>
+    <string name="prompt_chip_interactive_map">Интерактивная карта</string>
+    <string name="prompt_chip_text_spinner">Вращающийся текст</string>
+    <string name="prompt_chip_send_email">Отправить письмо</string>
+    <string name="replace_skill_dialog_title">Заменить существующий навык</string>
+    <string name="replace_skill_dialog_content">Навык с таким именем уже существует. Заменить его?</string>
+    <string name="search_skill">Поиск навыка</string>
+    <string name="select_script">Выберите скрипт</string>
+    <string name="script_name">Имя скрипта</string>
+    <string name="script_content">Содержимое скрипта</string>
+    <string name="skills">Навыки</string>
+    <plurals name="skills_count">
+        <item quantity="one">%d навык</item>
+        <item quantity="few">%d навыка</item>
+        <item quantity="many">%d навыков</item>
+        <item quantity="other">%d навыков</item>
+    </plurals>
+    <string name="skill_name_input_description">ОБЯЗАТЕЛЬНО. В формате my-skill-name</string>
+    <string name="skill_description_input_description">ОБЯЗАТЕЛЬНО. Краткое описание функций навыка и ключевые слова для вызова.</string>
+    <string name="skill_instructions_input_description">Подробные инструкции в формате Markdown, которым LLM должна следовать при выполнении задачи.</string>
+    <string name="use_call_js_template">Использовать шаблон Call JS</string>
+
+    <!-- Strings for MCP -->
+    <string name="mcp" translatable="false">MCP</string>
+    <string name="mcp_tool_call_permission_title">Разрешить вызов инструмента MCP?</string>
+    <string name="mcp_tool_name_label">Инструмент</string>
+    <string name="mcp_tool_input_label">Входные данные</string>
+    <string name="mcp_tool_always_allow">Всегда разрешать</string>
+    <string name="mcp_tool_allow_once">Разрешить один раз</string>
+    <string name="mcp_tool_dont_allow">Запретить</string>
+    <string name="mcp_tool_revoke">Отозвать</string>
+    <string name="mcp_tool_revoke_permission">Отозвать разрешение для инструмента</string>
+    <string name="mcp_tool_revoke_permission_title">Отозвать разрешение?</string>
+    <string name="mcp_tool_revoke_permission_content">Вы уверены, что хотите отозвать разрешение на автоматический вызов этого инструмента?</string>
+    <string name="manage_mcp_servers">Управление серверами MCP</string>
+    <string name="add_mcp_server">Добавить MCP сервер</string>
+    <string name="learn_more_about_mcp">Подробнее о MCP в Google AI Edge Gallery</string>
+    <string name="learn_more_about_mcp_short">Подробнее</string>
+    <string name="search_mcp_server">Поиск MCP сервера</string>
+    <plurals name="mcp_servers_count">
+        <item quantity="one">%d MCP сервер</item>
+        <item quantity="few">%d MCP сервера</item>
+        <item quantity="many">%d MCP серверов</item>
+        <item quantity="other">%d MCP серверов</item>
+    </plurals>
+    <plurals name="mcp_tools_count">
+        <item quantity="one">%d инструмент</item>
+        <item quantity="few">%d инструмента</item>
+        <item quantity="many">%d инструментов</item>
+        <item quantity="other">%d инструментов</item>
+    </plurals>
+    <string name="add_mcp_server_from_url_dialog_title">Добавить MCP сервер по URL</string>
+    <string name="enter_mcp_server_url">Введите URL сервера MCP</string>
+    <string name="delete_mcp_server_dialog_title">Удалить MCP сервер</string>
+    <string name="delete_mcp_server_dialog_content">Вы уверены, что хотите удалить этот MCP сервер?</string>
+    <string name="manage_tools">Управление инструментами</string>
+    <string name="mcp_server_label">MCP сервер: %s</string>
+    <string name="mcp_tool_description">Описание</string>
+    <string name="mcp_tool_schema">Схема</string>
+    <string name="mcp_disclaimer_dialog_title">Добавить сторонний MCP</string>
+    <string name="mcp_disclaimer_dialog_content">Сторонние MCP-серверы не разрабатываются и не проверяются Google. Google не несет ответственности за их работу или безопасность данных.\n\nБудьте осторожны при передаче персональных данных или ключей доступа.\n\nИспользование любого MCP регулируется его условиями.</string>
+    <string name="mcp_server_duplicate_title">Дубликат MCP сервера</string>
+    <string name="mcp_server_duplicate_content">Этот URL сервера MCP уже добавлен.</string>
+    <string name="mcp_server_authorization">Авторизация</string>
+    <string name="mcp_server_auth_none">Без авторизации</string>
+    <string name="mcp_server_auth_request_header">Заголовок запроса (Header)</string>
+    <string name="mcp_server_auth_oauth_wip">OAuth (в разработке)</string>
+    <string name="mcp_server_header_name">Имя заголовка</string>
+    <string name="mcp_server_header_value">Значение заголовка</string>
+
+    <!-- Strings for ChatHistorySideSheet component -->
+    <string name="chat_history_title">История диалогов</string>
+    <string name="new_chat">Новый чат</string>
+    <string name="clear_all">Очистить все</string>
+    <string name="chat_history_demo_notice">История диалогов сохраняется локально на вашем устройстве.</string>
+    <string name="clear_history_dialog_title">Очистить историю?</string>
+    <string name="clear_history_dialog_content">Вы уверены, что хотите удалить всю историю? Это действие нельзя отменить.</string>
+
+    <!-- Strings for model import dialog -->
+    <string name="import_model_terms_subtitle">Вы несете ответственность за соблюдение условий лицензий импортируемых моделей.</string>
+    <string name="cd_import_model_from_hugging_face">Импорт модели с Hugging Face</string>
+    <string name="import_model_from_hugging_face">С Hugging Face</string>
+    <string name="import_from_hugging_face_title">Импорт с Hugging Face</string>
+    <string name="enter_hugging_face_url">Введите ссылку на страницу модели или файл на Hugging Face. Например:</string>
+    <string name="enter_hugging_face_url_example_link" translatable="false">https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm</string>
+    <string name="hugging_face_url_placeholder">https://huggingface.co/…</string>
+    <string name="next">Далее</string>
+    <string name="unsupported_model_title">Неподдерживаемый тип модели</string>
+    <string name="unsupported_file_type_error">Поддерживаются только файлы формата \".task\" или \".litertlm\".</string>
+    <string name="unsupported_web_model_error">Похоже, это модель для веб-браузеров, она не поддерживается мобильным приложением.</string>
+    <string name="file_too_large_warning">Возможно, превышает объем ОЗУ устройства</string>
+    <string name="incompatible_device_warning">Возможно, несовместимо с оборудованием устройства</string>
+    <string name="import_selected_model">Импортировать выбранную модель</string>
+    <string name="copy_url">Копировать URL</string>
+    <string name="url_copied">URL скопирован в буфер обмена</string>
+    <string name="compatible_files_header">Совместимые файлы (%1$d):</string>
+    <string name="compatible_files_subheader">Файлы LiteRT-LM, совместимые с AI Edge Gallery.</string>
+    <string name="other_files_header">Другие файлы (%1$d):</string>
+    <string name="other_files_subheader">Файлы, которые могут быть несовместимы с приложением.</string>
+    <string name="incompatible_file_selection_prompt">Этот файл может быть несовместим. Вы все равно можете скопировать прямую ссылку на файл для его импорта.</string>
+    <string name="hf_no_model_files_in_card">В этом репозитории не найдено файлов моделей LiteRT (.litertlm).</string>
+    <string name="hf_last_updated">Обновлено %1$s</string>
+    <string name="could_not_fetch_model_details">Не удалось загрузить данные модели %1$s. Проверьте ссылку и попробуйте снова.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_add_icon">Добавить</string>
+    <string name="cd_import_model_button">Импортировать модель</string>
+    <string name="cd_task_card">Задача %1$s, доступно моделей: %2$d</string>
+    <string name="cd_error">Ошибка</string>
+    <string name="cd_import_model_from_local_file_button">Импортировать модель из файла</string>
+    <string name="cd_navigate_back_icon">Назад</string>
+    <string name="cd_app_settings_icon">Настройки</string>
+    <string name="cd_done_icon">Готово</string>
+    <string name="cd_collapse_icon">Свернуть</string>
+    <string name="cd_expand_icon">Развернуть</string>
+    <string name="cd_stop_icon">Остановить</string>
+    <string name="cd_delete_icon">Удалить</string>
+    <string name="cd_close_icon">Закрыть</string>
+    <string name="cd_selected_icon">Выбрано</string>
+    <string name="cd_model_settings_icon">Параметры модели</string>
+    <string name="cd_reset_session_icon">Сбросить сессию</string>
+    <string name="cd_change_model">Текущая модель: %1$s. Нажмите, чтобы изменить модель.</string>
+    <string name="cd_close_image_viewer_icon">Закрыть просмотр фото</string>
+    <string name="cd_copy_to_clipboard_icon">Скопировать в буфер</string>
+    <string name="cd_prompt_input_text_field">Поле ввода сообщения</string>
+    <string name="cd_send_prompt_icon">Отправить сообщение</string>
+    <string name="cd_model_response_text">Текст ответа модели</string>
+    <string name="cd_clear_input_history_icon">Очистить историю ввода</string>
+    <string name="cd_delete_input_history_entry_icon">Удалить запись из истории</string>
+    <string name="cd_content_input_field">Поле ввода</string>
+    <string name="cd_add_example_prompt_icon">Добавить пример промпта</string>
+    <string name="cd_image_thumbnail">Миниатюра фото</string>
+    <string name="cd_user_image">Изображение пользователя %1$d</string>
+    <string name="cd_user_image_in_group">Изображение %1$d из %2$d</string>
+    <string name="cd_add_content_icon">Добавить вложение</string>
+    <string name="cd_camera_shutter_icon">Сделать снимок</string>
+    <string name="cd_toggle_front_back_camera_icon">Переключить камеру</string>
+    <string name="cd_pick_file">Выбрать файл</string>
+    <string name="cd_play_audio_icon">Воспроизвести аудио</string>
+    <string name="cd_stop_playback_icon">Остановить воспроизведение</string>
+    <string name="cd_send_audio_clip_icon">Отправить голосовое</string>
+    <string name="cd_start_recording">Начать запись</string>
+    <string name="cd_downloaded_icon">Скачано</string>
+    <string name="cd_not_downloaded_icon">Не скачано</string>
+    <string name="cd_downloading_icon">Скачивается</string>
+    <string name="cd_download_failed_icon">Ошибка скачивания</string>
+    <string name="cd_chat_panel">Панель чата</string>
+    <string name="cd_switch_to_keyboard">Переключить на клавиатуру</string>
+    <string name="cd_switch_to_voice">Переключить на голос</string>
+    <string name="cd_show_history">Показать историю</string>
+    <string name="cd_more_options">Дополнительные параметры</string>
+    <string name="cd_help">Справка</string>
+    <string name="cd_menu">Главное меню</string>
+    <string name="cd_scroll_to_bottom">Прокрутить вниз</string>
+    <string name="cd_chat_history">История чатов</string>
+
+    <!-- HomeScreen, Model Manager, Settings -->
+    <string name="import_model">Импорт модели</string>
+    <string name="import_action">Импортировать</string>
+    <string name="failed_to_import">Ошибка импорта</string>
+    <string name="error_internet_connection">Пожалуйста, проверьте подключение к интернету и повторите попытку.</string>
+    <string name="retry">Повторить</string>
+    <string name="theme_title">Тема оформления</string>
+    <string name="third_party_libraries">Сторонние библиотеки</string>
+    <string name="view_licenses">Просмотреть лицензии</string>
+    <string name="theme_auto">Авто</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="unknown">Неизвестно</string>
+    <string name="stats">Статистика</string>
+
+    <string name="acknowledge_user_agreement">Принятие соглашения</string>
+    <string name="gated_model_agreement_help">Это закрытая модель (gated model). Нажмите кнопку ниже, чтобы перейти на страницу лицензии и принять соглашение. После принятия просто закройте вкладку браузера для продолжения скачивания.</string>
+    <string name="open_user_agreement">Открыть соглашение</string>
+    <string name="error_unknown_network">Неизвестная сетевая ошибка</string>
+    <string name="error_check_internet">Пожалуйста, проверьте подключение к интернету.</string>
+    <string name="disabled_skill_dialog_title">Навык \'%s\' сейчас отключен</string>
+    <string name="agent_skills_intro">Используйте высокоуровневые рассуждения, загружая различные навыки или <![CDATA[<a href="%1$s">создавая свои собственные</a>]]>. Находите навыки от сообщества в <![CDATA[<a href="%2$s">GitHub Discussions</a>]]>.\n\nНажмите на пример промпта ниже, чтобы увидеть %3$s в действии!</string>
+
+    <!-- Config Labels -->
+    <string name="config_label_max_tokens" translatable="false">Max tokens</string>
+    <string name="config_label_max_output_tokens" translatable="false">Max output tokens</string>
+    <string name="config_label_topk" translatable="false">TopK</string>
+    <string name="config_label_topp" translatable="false">TopP</string>
+    <string name="config_label_temperature" translatable="false">Temperature</string>
+    <string name="config_label_default_max_tokens" translatable="false">Default max tokens</string>
+    <string name="config_label_default_topk" translatable="false">Default TopK</string>
+    <string name="config_label_default_topp" translatable="false">Default TopP</string>
+    <string name="config_label_default_temperature" translatable="false">Default temperature</string>
+    <string name="config_label_support_image">Поддержка изображений</string>
+    <string name="config_label_support_audio">Поддержка аудио</string>
+    <string name="config_label_support_tiny_garden">Поддержка Tiny Garden</string>
+    <string name="config_label_support_mobile_actions">Поддержка Mobile Actions</string>
+    <string name="config_label_support_thinking">Поддержка режима мыслей</string>
+    <string name="config_label_support_speculative_decoding">Спекулятивное декодирование (MTP)</string>
+    <string name="config_label_enable_thinking">Режим размышлений (Thinking)</string>
+    <string name="config_label_enable_speculative_decoding">Спекулятивное декодирование</string>
+    <string name="config_label_max_result_count">Макс. количество результатов</string>
+    <string name="config_label_use_gpu">Использовать GPU</string>
+    <string name="config_label_accelerator">Ускоритель (Accelerator)</string>
+    <string name="config_label_vision_accelerator">Ускоритель зрения (Vision)</string>
+    <string name="config_label_compatible_accelerators">Совместимые ускорители</string>
+    <string name="config_label_warm_up_iterations">Итераций прогрева</string>
+    <string name="config_label_benchmark_iterations">Итераций теста</string>
+    <string name="config_label_iterations">Итерации</string>
+    <string name="config_label_model_type">Тип модели</string>
+    <string name="config_label_model">Модель</string>
+    <string name="config_label_reset_conversation_turn_count">Количество шагов до сброса беседы</string>
+    <string name="config_label_prefill_tokens">Токены Prefill</string>
+    <string name="config_label_decode_tokens">Токены Decode</string>
+    <string name="config_label_number_of_runs">Количество запусков</string>
+    <string name="stats_on_accelerator">Статистика на %1$s</string>
+    <string name="gemma4_intro_part_1">Откройте возможности локальных ИИ-моделей от </string>
+    <string name="gemma4_intro_part_2">, включая новейшую </string>
+    <string name="gemma4_label" translatable="false">Gemma 4</string>
+    <string name="config_label_show_3d_spinner">Показывать 3D-анимацию генерации</string>
+    <string name="config_label_font_size">Размер шрифта</string>
+    <string name="config_label_max_char_count">Макс. символов</string>
+    <string name="new_badge">New</string>
+
+    <!-- Home Screen Promos -->
+    <string name="gemma_reskin_try_gemma_4_chat">Попробуйте новейшую модель Gemma 4 в чате</string>
+    <string name="gemma_reskin_try_gemma_4_skills">Позвольте Gemma 4 выполнять агентские задачи за вас</string>
+
+    <!-- Single-turn / Prompt Lab Placeholders -->
+    <string name="prompt_lab_response_placeholder">Здесь появится ответ модели</string>
+    <string name="prompt_lab_enter_content_placeholder">Введите текст или данные</string>
+    <string name="prompt_lab_select_example_title">Выберите пример</string>
+
+    <!-- Model Download -->
+    <string name="model_download_background_notice">Вы можете свернуть приложение или заблокировать экран.\nЗагрузка продолжится в фоновом режиме.\nМы пришлем уведомление по завершении.</string>
+    <string name="model_download_try_button">Скачать и попробовать</string>
+
+    <!-- Media Picker -->
+    <string name="media_picker_record_audio">Записать аудиоклип</string>
+    <string name="media_picker_pick_wav">Выбрать WAV-файл</string>
+
+    <!-- Input History -->
+    <string name="text_input_history_title">История текстового ввода</string>
+    <string name="clear_history_title">Очистить историю?</string>
+    <string name="clear_history_message">Вы уверены, что хотите очистить историю? Это действие нельзя отменить.</string>
+
+    <!-- Prompt Lab Tabs -->
+    <string name="prompt_lab_tab_free_form">Свободный формат</string>
+    <string name="prompt_lab_tab_rewrite_tone">Изменение тона</string>
+    <string name="prompt_lab_tab_summarize_text">Суммаризация</string>
+    <string name="prompt_lab_tab_code_snippet">Фрагмент кода</string>
+
+    <!-- Prompt Lab Labels -->
+    <string name="prompt_lab_label_tone">Тон</string>
+    <string name="prompt_lab_label_style">Стиль</string>
+    <string name="prompt_lab_label_language">Язык</string>
+
+    <!-- Prompt Lab Rewrite Tones -->
+    <string name="prompt_lab_tone_formal">Официальный</string>
+    <string name="prompt_lab_tone_casual">Повседневный</string>
+    <string name="prompt_lab_tone_friendly">Дружелюбный</string>
+    <string name="prompt_lab_tone_polite">Вежливый</string>
+    <string name="prompt_lab_tone_enthusiastic">Воодушевленный</string>
+    <string name="prompt_lab_tone_concise">Лаконичный</string>
+
+    <!-- Prompt Lab Summarization Styles -->
+    <string name="prompt_lab_summary_key_bullet_points">Ключевые тезисы (3-5 пунктов)</string>
+    <string name="prompt_lab_summary_short_paragraph">Короткий абзац (1-2 предложения)</string>
+    <string name="prompt_lab_summary_concise_summary">Краткая выжимка (~50 слов)</string>
+    <string name="prompt_lab_summary_headline_title">Заголовок / Название</string>
+    <string name="prompt_lab_summary_one_sentence">Одно предложение</string>
+    <string name="prompt_lab_preview_prompt">Предпросмотр промпта</string>
+    <string name="api_doc">Документация API</string>
+
+    <string name="gemma_reskin_try_gemma_4_title">Опробуйте Gemma 4</string>
+    <string name="gemma_reskin_try_gemma_4_description">Gemma 4 E2B и E4B уже здесь! Попробуйте их в чате, навыках или других сценариях ниже.</string>
+
+    <string name="explore_other_use_cases">Другие сценарии использования</string>
+
+    <!-- Task Labels & Descriptions -->
+    <string name="task_label_ai_chat" translatable="false">AI Chat</string>
+    <string name="task_label_prompt_lab" translatable="false">Prompt Lab</string>
+    <string name="task_label_ask_image" translatable="false">Ask Image</string>
+    <string name="task_label_audio_scribe" translatable="false">Audio Scribe</string>
+    <string name="task_label_tiny_garden" translatable="false">Tiny Garden</string>
+    <string name="task_label_agent_skills" translatable="false">Agent Skills</string>
+    <string name="task_desc_ai_chat">Общайтесь с локальными нейросетями на устройстве</string>
+    <string name="task_short_desc_ai_chat">Чат с локальной LLM</string>
+    <string name="task_desc_ask_image">Задавайте вопросы по изображениям с помощью локальных моделей</string>
+    <string name="task_short_desc_ask_image">Вопросы по фото</string>
+    <string name="task_desc_audio_scribe">Мгновенная расшифровка и перевод аудиозаписей</string>
+    <string name="task_short_desc_audio_scribe">Расшифровка и перевод аудио</string>
+    <string name="task_desc_prompt_lab">Одиночные запросы к локальным нейросетям</string>
+    <string name="task_short_desc_prompt_lab">Одиночные запросы</string>
+    <string name="task_desc_agent_skills">Чат с поддержкой навыков и инструментов</string>
+    <string name="task_short_desc_agent_skills">Выполнение агентских задач</string>
+
+    <string name="example_code">Пример кода</string>
+
+    <plurals name="task_card_models_count">
+        <item quantity="one">%1$d модель</item>
+        <item quantity="few">%1$d модели</item>
+        <item quantity="many">%1$d моделей</item>
+        <item quantity="other">%1$d моделей</item>
+    </plurals>
+
+    <!-- Agent Skills Chips -->
+    <string name="skill_chip_interactive_map_label">Интерактивная карта</string>
+    <string name="skill_chip_schedule_reminder_label">Напоминание</string>
+    <string name="skill_chip_track_mood_label">Трекер настроения</string>
+    <string name="skill_chip_learn_something_new_label">Узнать новое</string>
+    <string name="skill_chip_query_wikipedia_label">Поиск в Википедии</string>
+    <string name="skill_chip_generate_qr_code_label">Генератор QR-кода</string>
+    <string name="task_desc_mobile_actions">Выполнение действий на устройстве через Function Gemma</string>
+    <string name="task_desc_tiny_garden">Используйте естественный язык, чтобы сажать, поливать и собирать урожай в этой офлайн мини-игре.</string>
+    <string name="task_short_desc_tiny_garden">Мини-игра на естественном языке</string>
+
+    <!-- Скользящее окно контекста -->
+    <string name="config_label_enable_sliding_window">Скользящее окно контекста</string>
+    <string name="config_label_sliding_window_size">Размер окна (сообщений)</string>
+
+    <!-- Действия чата -->
+    <string name="action_run_again">Ответить заново</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_delete_photo">Удалить фото</string>
+    <string name="action_delete_audio">Удалить аудио</string>
+    <string name="dialog_edit_message_title">Редактирование текста</string>
+
+    <!-- Мониторинг ресурсов HUD -->
+    <string name="hud_context_full_warning">⚠️ Заполнен</string>
+    <string name="hud_cpu_label">ЦП: Нагрузка ИИ</string>
+    <string name="hud_sliding_window_hint"> • Окно: %1$d сообщ.</string>
+
+    <!-- Пункты меню 4 кубика -->
+    <string name="menu_export_markdown">Экспорт диалога</string>
+    <string name="menu_model_settings">Параметры модели</string>
+    <string name="menu_chat_history">История чатов</string>
+    <string name="menu_chat_wallpaper">Обои чата</string>
+
+    <!-- История и поиск -->
+    <string name="search_messages_placeholder">Поиск по сообщениям…</string>
+    <string name="history_empty_search">Ничего не найдено</string>
+    <string name="history_empty">История пуста</string>
+    <string name="button_backup">Бэкап</string>
+    <string name="button_import">Импорт</string>
+    <string name="dialog_rename_title">Переименовать диалог</string>
+    <string name="dialog_rename_placeholder">Введите название…</string>
+
+    <!-- Окно настройки обоев -->
+    <string name="wallpaper_dialog_title">Обои чата</string>
+    <string name="wallpaper_pick_photo">Выбрать фото</string>
+    <string name="wallpaper_dimming_label">Затемнение фона</string>
+    <string name="wallpaper_test_user_bubble">Тестовое сообщение</string>
+    <string name="wallpaper_test_agent_bubble">Так выглядит ответ модели!</string>
+
+    <!-- Карточка автора в настройках -->
+    <string name="mod_card_title">AI Edge Gallery • cxGenesis</string>
+    <string name="mod_card_author">Разработчик: cxvimba</string>
+    <string name="mod_card_features">• Контекст до 32k и умная очистка мыслей\n• Мониторинг ресурсов (ОЗУ, ЦП, Токены)\n• Редактор сообщений и поиск по истории\n• Автономный ZIP-бэкап и фоновый режим</string>
+</resources>

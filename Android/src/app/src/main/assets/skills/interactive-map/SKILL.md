@@ -1,18 +1,19 @@
 ---
 name: interactive-map
-description: Show an interactive map view for the given location.
+description: Показать интерактивную карту для указанного места или координат.
 ---
 
-# Interactive map
+# Интерактивная карта
 
-## Examples
+## Примеры вызова
 
-- "Show [a place] on interactive map"
-- "Find [a place] on interactive map"
+- "Покажи [место] на интерактивной карте"
+- "Найди [место] на карте"
+- "Где находится [локация]"
 
-## Instructions
+## Инструкции
 
-Call the `run_js` tool with the following exact parameters:
+Вызови инструмент `run_js` со следующими точными параметрами:
 
-- data: A JSON string with the following field
-  - location: The location to show on the map.
+- data: JSON-строка со следующим полем:
+  - location: название места, город или координаты для отображения на карте.

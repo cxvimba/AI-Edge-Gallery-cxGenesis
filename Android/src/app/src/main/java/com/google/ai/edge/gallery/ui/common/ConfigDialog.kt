@@ -271,7 +271,18 @@ fun ConfigDialog(
 /** Composable function to display a list of config editor rows. */
 @Composable
 fun ConfigEditorsPanel(configs: List<Config>, values: SnapshotStateMap<String, Any>) {
+  val isSlidingWindowEnabled =
+    try {
+      values[ConfigKeys.ENABLE_SLIDING_WINDOW.label] as? Boolean ?: false
+    } catch (e: Exception) {
+      false
+    }
+
   for (config in configs) {
+    if (config.key == ConfigKeys.SLIDING_WINDOW_SIZE && !isSlidingWindowEnabled) {
+      continue
+    }
+
     when (config) {
       // Label.
       is LabelConfig -> {

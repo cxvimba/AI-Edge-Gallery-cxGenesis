@@ -438,13 +438,27 @@ class ChatMessageThinking(
   }
 }
 
+fun String.stripThinkingTags(): String {
+  return this
+    .replace(Regex("(?s)<thought>.*?</thought>"), "")
+    .replace(Regex("(?s)<think>.*?</think>"), "")
+    .trim()
+}
+
 fun convertToLitertMessage(chatMessage: ChatMessage): Message? {
-  if (chatMessage is ChatMessageText) {
-    return when (chatMessage.side) {
-      ChatSide.USER -> Message.user(chatMessage.content)
-      ChatSide.AGENT -> Message.model(chatMessage.content)
-      ChatSide.SYSTEM -> null
-    }
+  if (chatMessage !is ChatMessageText) {
+    return null
   }
-  return null
+
+  val cleanContent = if (chatMessage.side == ChatSide.AGENT) {
+    chatMessage.content.stripThinkingTags()
+  } else {
+    chatMessage.content
+  }
+
+  if (cleanContent.isEmpty()) {
+    return null
+  }
+
+  return Message.of(cleanContent)
 }

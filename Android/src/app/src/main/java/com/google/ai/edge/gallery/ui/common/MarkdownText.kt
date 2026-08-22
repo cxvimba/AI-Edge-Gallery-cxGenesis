@@ -16,16 +16,22 @@
 
 package com.google.ai.edge.gallery.ui.common
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.ai.edge.gallery.ui.theme.customColors
 import com.halilibo.richtext.commonmark.Markdown
@@ -46,6 +52,7 @@ fun MarkdownText(
   val fontSize =
     if (smallFontSize) MaterialTheme.typography.bodyMedium.fontSize
     else MaterialTheme.typography.bodyLarge.fontSize
+
   CompositionLocalProvider {
     ProvideTextStyle(
       value =
@@ -66,8 +73,15 @@ fun MarkdownText(
                   TextStyle(
                     fontSize = MaterialTheme.typography.bodySmall.fontSize,
                     fontFamily = FontFamily.Monospace,
+                    color = Color(0xFFECEFF1),
                     lineHeight = MaterialTheme.typography.bodySmall.fontSize * 1.4f,
-                  )
+                  ),
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFF1E1E1E))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
               ),
             stringStyle =
               RichTextStringStyle(linkStyle = TextLinkStyles(style = SpanStyle(color = linkColor))),
@@ -78,11 +92,3 @@ fun MarkdownText(
     }
   }
 }
-
-// @Preview(showBackground = true)
-// @Composable
-// fun MarkdownTextPreview() {
-//   GalleryTheme {
-//     MarkdownText(text = "*Hello World*\n**Good morning!!**")
-//   }
-// }

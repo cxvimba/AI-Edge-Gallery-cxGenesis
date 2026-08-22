@@ -765,4 +765,47 @@
   <string name="task_desc_tiny_garden" translatable="true" description="Description for the Tiny Garden task. [CHAR_LIMIT=468]">Use natural language to plant, water, and harvest in this fully offline mini-game.\n\nNote: This is powered by the experimental FunctionGemma model optimized for latency. Due to its compact size (270M), it works well on simple instructions but responses may vary to more complex interactions.</string>
   <!-- Short description for the Tiny Garden task. [CHAR_LIMIT=35] -->
   <string name="task_short_desc_tiny_garden" translatable="true" description="Short description for the Tiny Garden task. [CHAR_LIMIT=45]">Use natural language to plant</string>
+
+  <string name="config_label_enable_sliding_window">Sliding window context</string>
+  <string name="config_label_sliding_window_size">Window size (messages)</string>
+
+  <!-- Chat Actions -->
+  <string name="action_run_again" translatable="false">Run again</string>
+  <string name="action_edit" translatable="false">Edit</string>
+  <string name="action_delete">Delete</string>
+  <string name="action_delete_photo">Delete photo</string>
+  <string name="action_delete_audio">Delete audio</string>
+  <string name="dialog_edit_message_title">Edit text</string>
+
+  <!-- Resource monitoring HUD -->
+  <string name="hud_context_full_warning">⚠️ Full</string>
+  <string name="hud_cpu_label">CPU: AI Load</string>
+  <string name="hud_sliding_window_hint"> • Window: %1$d msgs</string>
+
+  <!-- Menu items -->
+  <string name="menu_export_markdown">Export chat</string>
+  <string name="menu_model_settings">Model configurations</string>
+  <string name="menu_chat_history">Chat history</string>
+  <string name="menu_chat_wallpaper">Chat wallpaper</string>
+
+  <!-- History Drawer & Search -->
+  <string name="search_messages_placeholder">Search in messages…</string>
+  <string name="history_empty_search">Nothing found</string>
+  <string name="history_empty">History is empty</string>
+  <string name="button_backup">Backup</string>
+  <string name="button_import">Import</string>
+  <string name="dialog_rename_title">Rename chat</string>
+  <string name="dialog_rename_placeholder">Enter title…</string>
+
+  <!-- Wallpaper Dialog -->
+  <string name="wallpaper_dialog_title">Chat wallpaper</string>
+  <string name="wallpaper_pick_photo">Pick photo</string>
+  <string name="wallpaper_dimming_label">Background dimming</string>
+  <string name="wallpaper_test_user_bubble">Sample user message</string>
+  <string name="wallpaper_test_agent_bubble">This is how the model replies!</string>
+
+  <!-- Author Card -->
+  <string name="mod_card_title">AI Edge Gallery • cxGenesis</string>
+  <string name="mod_card_author">Developer: cxvimba</string>
+  <string name="mod_card_features">• Context up to 32k &amp; thought pruning\n• Resource monitoring (RAM, CPU, Tokens)\n• Message editor &amp; full history search\n• Standalone ZIP backup &amp; background mode</string>
 </resources>

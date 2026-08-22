@@ -465,6 +465,7 @@ constructor(
       cleanupModel(context = context, task = task, model = model)
 
       // Start initialization.
+      System.gc()
       Log.d(TAG, "Initializing model '${model.name}'...")
       model.markInitializationStarted()
       updateModelInitializationStatus(
@@ -1088,6 +1089,50 @@ constructor(
 
         // Process all tasks.
         Log.d(TAG, "loadModelAllowlist: Processing tasks")
+        val customE4B = Model(
+          name = "gemma-4-e4b-it-abliterated",
+          displayName = "👑 Gemma-4-E4B-it-abliterated",
+          info = "**Флагманский искусственный интеллект без цензуры**\n\n" +
+                  "Полное отсутствие морализаторства и отказов; " +
+                  "Высокий уровень интеллекта, логики и рассуждений; " +
+                  "Мультимодальный анализ фото и поддержка контекста до 32k",
+          learnMoreUrl = "https://huggingface.co/olekk/gemma-4-E4B-it-abliterated-litert-lm",
+          url = "https://huggingface.co/olekk/gemma-4-E4B-it-abliterated-litert-lm/resolve/main/gemma-4-E4B-it-abliterated.litertlm",
+          sizeInBytes = 3650722201L,
+          downloadFileName = "gemma-4-E4B-it-abliterated.litertlm",
+          version = "1.0",
+          isLlm = true,
+          llmSupportImage = true,
+          bestForTaskIds = listOf(BuiltInTaskId.LLM_CHAT, BuiltInTaskId.LLM_ASK_IMAGE, BuiltInTaskId.LLM_PROMPT_LAB),
+          capabilities = listOf(ModelCapability.SPECULATIVE_DECODING, ModelCapability.LLM_THINKING),
+          runtimeType = RuntimeType.LITERT_LM,
+          accelerators = listOf(Accelerator.GPU, Accelerator.CPU),
+          configs = createLlmChatConfigs(
+            defaultMaxToken = 4096,
+            defaultMaxContextLength = 32768,
+            defaultTemperature = 0.7f,
+            defaultTopK = 64,
+            defaultTopP = 0.95f,
+            supportThinking = true,
+            supportSpeculativeDecoding = true,
+          ).toMutableList()
+        )
+
+        for (task in curTasks) {
+          for (m in task.models) {
+            if (m.bestForTaskIds.isNotEmpty()) {
+              // - отметка с официальной Gemma
+            }
+          }
+        }
+
+        _allowlistModels.add(0, customE4B)
+
+        for (task in curTasks) {
+          if (task.id == BuiltInTaskId.LLM_CHAT || task.id == BuiltInTaskId.LLM_ASK_IMAGE || task.id == BuiltInTaskId.LLM_PROMPT_LAB) {
+            task.models.add(0, customE4B)
+          }
+        }
         processTasks()
 
         // Update UI state.

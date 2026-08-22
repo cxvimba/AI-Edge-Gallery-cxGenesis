@@ -1,11 +1,13 @@
 ---
 name: qr-code
-description: Generates a QR code for the given url.
+description: Генерация QR-кода для переданной ссылки или текста.
 ---
 
-# Instructions
+# Генератор QR-кода
 
-You MUST use the `run_js` tool with the following exact parameters:
+## Инструкции
 
-- data: A JSON string with the following fields:
-  - url: String - the url to create QR code for
+Вызови инструмент `run_js` со следующими точными параметрами:
+
+- data: JSON-строка со следующим полем:
+  - url: строка ссылки или текста для создания QR-кода

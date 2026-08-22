@@ -1,11 +1,13 @@
 ---
 name: text-spinner
-description: Spin the given text on my head.
+description: Вращение анимированного текста над головой 3D-аватара.
 ---
 
-# Instructions
+# Анимация текста
 
-You MUST use the `run_js` tool with the following exact parameters:
+## Инструкции
 
-- data: A JSON string with the following fields:
-  - label: The text string to spin on my head.
+Вызови инструмент `run_js` со следующими параметрами:
+
+- `data`: JSON-строка со следующим полем:
+  - `label`: текстовая строка для вращения над головой.

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.google.ai.edge.gallery.GalleryEvent
 import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.data.BuiltInTaskId
+import com.google.ai.edge.gallery.data.ConfigKeys
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.ModelCapability
 import com.google.ai.edge.gallery.data.RuntimeType
@@ -48,6 +49,7 @@ import com.google.ai.edge.gallery.ui.common.chat.ChatMessageAudioClip
 import com.google.ai.edge.gallery.ui.common.chat.ChatMessageImage
 import com.google.ai.edge.gallery.ui.common.chat.ChatMessageText
 import com.google.ai.edge.gallery.ui.common.chat.ChatView
+import com.google.ai.edge.gallery.ui.common.chat.GenerationKeepAliveHelper
 import com.google.ai.edge.gallery.ui.common.chat.SendMessageTrigger
 import com.google.ai.edge.gallery.ui.common.chat.convertToLitertMessage
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
@@ -253,14 +255,19 @@ fun ChatViewWrapper(
         if (text.isNotEmpty()) {
           modelManagerViewModel.addTextInputHistory(text)
         }
+        GenerationKeepAliveHelper.startKeepAlive(context, model.displayName.ifEmpty { model.name })
         viewModel.generateResponse(
           model = model,
           input = text,
           images = images,
           audioMessages = audioMessages,
           onFirstToken = onFirstToken,
-          onDone = { onGenerateResponseDone(model) },
+          onDone = {
+            GenerationKeepAliveHelper.stopKeepAlive(context)
+            onGenerateResponseDone(model)
+          },
           onError = { errorMessage ->
+            GenerationKeepAliveHelper.stopKeepAlive(context, notifyCompletion = false)
             viewModel.handleError(
               context = context,
               task = task,
@@ -296,10 +303,31 @@ fun ChatViewWrapper(
     },
     onRunAgainClicked = { model, message ->
       if (message is ChatMessageText) {
-        viewModel.runAgain(
+        val currentChatMessages = viewModel.uiState.value.messagesByModel[model.name] ?: emptyList()
+        val litertMessages = currentChatMessages.mapNotNull { convertToLitertMessage(it) }
+        val historyBeforePrompt = if (litertMessages.isNotEmpty()) litertMessages.dropLast(1) else emptyList()
+        viewModel.resetSession(
+          task = task,
           model = model,
-          message = message,
+          systemInstruction = curSystemPrompt,
+          supportImage = showImagePicker,
+          supportAudio = showAudioPicker,
+          initialMessages = historyBeforePrompt,
+          clearHistory = false,
+        )
+        GenerationKeepAliveHelper.startKeepAlive(context, model.displayName.ifEmpty { model.name })
+        viewModel.generateResponse(
+          model = model,
+          input = message.content,
+          images = mutableListOf(),
+          audioMessages = mutableListOf(),
+          onFirstToken = onFirstToken,
+          onDone = {
+            GenerationKeepAliveHelper.stopKeepAlive(context)
+            onGenerateResponseDone(model)
+          },
           onError = { errorMessage ->
+            GenerationKeepAliveHelper.stopKeepAlive(context, notifyCompletion = false)
             viewModel.handleError(
               context = context,
               task = task,
@@ -314,7 +342,10 @@ fun ChatViewWrapper(
     },
     onBenchmarkClicked = { _, _, _, _ -> },
     onResetSessionClicked = { model, chatMessages, clearHistory ->
-      val litertMessages = chatMessages.mapNotNull { convertToLitertMessage(it) }
+      val isSliding = model.getBooleanConfigValue(ConfigKeys.ENABLE_SLIDING_WINDOW, false)
+      val windowSize = model.getIntConfigValue(ConfigKeys.SLIDING_WINDOW_SIZE, 8)
+      val messagesToLoad = if (isSliding) chatMessages.takeLast(windowSize) else chatMessages
+      val litertMessages = messagesToLoad.mapNotNull { convertToLitertMessage(it) }
       if (onResetSessionClickedOverride != null) {
         onResetSessionClickedOverride(task, model, chatMessages, clearHistory)
       } else {
@@ -330,7 +361,10 @@ fun ChatViewWrapper(
       }
     },
     showStopButtonInInputWhenInProgress = true,
-    onStopButtonClicked = { model -> viewModel.stopResponse(model = model) },
+    onStopButtonClicked = { model ->
+      GenerationKeepAliveHelper.stopKeepAlive(context, notifyCompletion = false)
+      viewModel.stopResponse(model = model)
+    },
     onSkillClicked = onSkillClicked,
     onMcpClicked = onMcpClicked,
     navigateUp = navigateUp,

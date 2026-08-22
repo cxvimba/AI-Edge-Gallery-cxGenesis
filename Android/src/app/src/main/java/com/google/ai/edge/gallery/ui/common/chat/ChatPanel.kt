@@ -58,6 +58,17 @@ import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +91,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,8 +116,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.draw.clip
 import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.data.BuiltInTaskId
+import com.google.ai.edge.gallery.data.ConfigKeys
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.ui.common.AudioAnimation
@@ -149,6 +168,10 @@ fun ChatPanel(
   showAudioPicker: Boolean = false,
   emptyStateComposable: @Composable (Model) -> Unit = {},
 ) {
+  var wallpaperUpdateTrigger by remember { mutableLongStateOf(0L) }
+  var editingMessage by remember { mutableStateOf<ChatMessageText?>(null) }
+  var editingText by remember { mutableStateOf("") }
+
   val uiState by viewModel.uiState.collectAsState()
   val modelManagerUiState by modelManagerViewModel.uiState.collectAsState()
   val messages = uiState.messagesByModel[selectedModel.name] ?: listOf()
@@ -156,6 +179,13 @@ fun ChatPanel(
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
   val context = LocalContext.current
+  val customWallpaper = remember(WallpaperHelper.wallpaperVersion) {
+    WallpaperHelper.loadWallpaperBitmap(context)
+  }
+  val wallpaperDim = remember(WallpaperHelper.wallpaperVersion) {
+    WallpaperHelper.getDimLevel(context)
+  }
+
   val clipboard =
     remember(context) { context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager }
   val copyToClipboard: (String) -> Unit =
@@ -323,6 +353,19 @@ fun ChatPanel(
   }
 
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    if (customWallpaper != null) {
+      Image(
+        bitmap = customWallpaper.asImageBitmap(),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+      )
+      Box(
+        modifier = Modifier
+          .fillMaxSize()
+          .background(Color.Black.copy(alpha = wallpaperDim))
+      )
+    }
     // Audio record animation.
     AnimatedVisibility(
       showAudioRecorder,
@@ -541,7 +584,7 @@ fun ChatPanel(
                   if (message.side == ChatSide.AGENT) {
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
-                      horizontalArrangement = Arrangement.spacedBy(8.dp),
+                      horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                       LatencyText(message = message)
                       if (message is ChatMessageText && !uiState.inProgress) {
@@ -556,19 +599,101 @@ fun ChatPanel(
                             modifier = Modifier.size(18.dp),
                           )
                         }
+                        IconButton(
+                          onClick = {
+                            val promptToRerun = viewModel.truncateAndGetPromptForRegenerate(selectedModel, message)
+                            if (promptToRerun != null) {
+                              onRunAgainClicked(selectedModel, promptToRerun)
+                            }
+                          },
+                          modifier = Modifier.size(28.dp),
+                        ) {
+                          Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Перегенерировать",
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                            modifier = Modifier.size(18.dp),
+                          )
+                        }
+                        IconButton(
+                          onClick = {
+                            editingMessage = message
+                            editingText = message.content
+                          },
+                          modifier = Modifier.size(28.dp),
+                        ) {
+                          Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = "Редактировать",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.size(18.dp),
+                          )
+                        }
+                        IconButton(
+                          onClick = { viewModel.deleteMessage(selectedModel, message) },
+                          modifier = Modifier.size(28.dp),
+                        ) {
+                          Icon(
+                            imageVector = Icons.Rounded.Delete,
+                            contentDescription = "Удалить",
+                            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
+                            modifier = Modifier.size(18.dp),
+                          )
+                        }
                       }
                     }
                   } else if (message.side == ChatSide.USER) {
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
-                      horizontalArrangement = Arrangement.spacedBy(4.dp),
+                      horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                      // Run again button.
-                      if (selectedModel.showRunAgainButton) {
+                      if (message is ChatMessageText && !uiState.inProgress) {
                         MessageActionButton(
-                          label = stringResource(R.string.run_again),
+                          label = stringResource(R.string.action_run_again),
                           icon = Icons.Rounded.Refresh,
-                          onClick = { onRunAgainClicked(selectedModel, message) },
+                          onClick = {
+                            viewModel.truncateAfterUserMessage(selectedModel, message)
+                            onRunAgainClicked(selectedModel, message)
+                          },
+                          enabled = !uiState.inProgress,
+                        )
+                        MessageActionButton(
+                          label = stringResource(R.string.action_edit),
+                          icon = Icons.Rounded.Edit,
+                          onClick = {
+                            editingMessage = message
+                            editingText = message.content
+                          },
+                          enabled = !uiState.inProgress,
+                        )
+                        MessageActionButton(
+                          label = stringResource(R.string.action_delete),
+                          icon = Icons.Rounded.Delete,
+                          onClick = { viewModel.deleteMessage(selectedModel, message) },
+                          enabled = !uiState.inProgress,
+                        )
+                      } else if (message is ChatMessageImage && !uiState.inProgress) {
+                        MessageActionButton(
+                          label = stringResource(R.string.action_delete_photo),
+                          icon = Icons.Rounded.Delete,
+                          onClick = {
+                            message.persistedPaths?.forEach { path ->
+                                try { java.io.File(path).delete() } catch (e: Exception) { e.printStackTrace() }
+                            }
+                            viewModel.deleteMessage(selectedModel, message)
+                          },
+                          enabled = !uiState.inProgress,
+                        )
+                      } else if (message is ChatMessageAudioClip && !uiState.inProgress) {
+                        MessageActionButton(
+                          label = stringResource(R.string.action_delete_audio),
+                          icon = Icons.Rounded.Delete,
+                          onClick = {
+                            message.persistedPath?.let { path ->
+                              try { java.io.File(path).delete() } catch (e: Exception) { e.printStackTrace() }
+                            }
+                            viewModel.deleteMessage(selectedModel, message)
+                          },
                           enabled = !uiState.inProgress,
                         )
                       }
@@ -588,42 +713,50 @@ fun ChatPanel(
 
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.padding(vertical = 4.dp))
 
+        // Loading screen when model is initialized.
+        val isModelInitializing =
+          modelInitializationStatus?.status == ModelInitializationStatusType.INITIALIZING
+
         // Show empty state.
-        if (messages.isEmpty() && pickedImagesCount == 0 && pickedAudioClipsCount == 0) {
+        if (!isModelInitializing && messages.isEmpty() && pickedImagesCount == 0 && pickedAudioClipsCount == 0) {
           emptyStateComposable(selectedModel)
         }
-        // Loading screen when model is initialized for that first time.
-        val isFirstInitializing =
-          modelInitializationStatus?.status == ModelInitializationStatusType.INITIALIZING &&
-            modelInitializationStatus.isFirstInitialization(selectedModel)
+
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.Center,
         ) {
           AnimatedVisibility(
-            isFirstInitializing,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
+            isModelInitializing,
+            enter = fadeIn() + scaleIn(initialScale = 0.95f),
+            exit = fadeOut() + scaleOut(targetScale = 0.95f),
           ) {
-            Box(modifier = Modifier.background(MaterialTheme.colorScheme.surface).fillMaxSize()) {
+            Box(
+              modifier =
+                Modifier.fillMaxSize().background(
+                  if (customWallpaper != null) Color.Black.copy(alpha = 0.65f)
+                  else MaterialTheme.colorScheme.surface
+                ),
+            ) {
               Column(
                 modifier = Modifier.align(Alignment.Center),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
               ) {
-                RotationalLoader(size = 32.dp)
+                RotationalLoader(size = 36.dp)
                 Text(
                   stringResource(R.string.aichat_initializing_title),
                   style =
                     MaterialTheme.typography.headlineLarge.copy(
-                      fontSize = 24.sp,
+                      fontSize = 22.sp,
                       fontWeight = FontWeight.Bold,
                     ),
+                  color = Color.White,
                 )
                 Text(
                   stringResource(R.string.aichat_initializing_content),
                   style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  color = Color.White.copy(alpha = 0.75f),
                   textAlign = TextAlign.Center,
                 )
               }
@@ -656,6 +789,126 @@ fun ChatPanel(
       val modelNotSupportImageMsg = stringResource(R.string.model_not_support_image_message)
       val modelNotSupportAudioMsg = stringResource(R.string.model_not_support_audio_message)
       val imageLimitIgnoredMsg = stringResource(R.string.image_limit_ignored_message)
+
+      val hardwareStats by rememberLiveHardwareStats(context)
+      val totalChars = messages.filterIsInstance<ChatMessageText>().sumOf { it.content.length }
+      val estimatedTokens = (totalChars / 3.5).toInt() + (imageCountToLastConfigChange * 512)
+      val maxTokens = selectedModel.getIntConfigValue(ConfigKeys.MAX_TOKENS, 4096).coerceAtLeast(512)
+      val tokenProgress = (estimatedTokens.toFloat() / maxTokens).coerceIn(0f, 1f)
+      val tokenPercent = (tokenProgress * 100).toInt()
+
+      val isSliding = selectedModel.getBooleanConfigValue(ConfigKeys.ENABLE_SLIDING_WINDOW, false)
+      val windowSize = selectedModel.getIntConfigValue(ConfigKeys.SLIDING_WINDOW_SIZE, 8)
+      val slidingHint = if (isSliding) stringResource(R.string.hud_sliding_window_hint, windowSize) else ""
+
+      val tokenColor = when {
+        tokenPercent > 85 -> MaterialTheme.colorScheme.error
+        tokenPercent > 60 -> Color(0xFFFFA726)
+        else -> MaterialTheme.colorScheme.primary
+      }
+
+      val ramColor = when {
+        hardwareStats.ramPercent > 0.85f -> MaterialTheme.colorScheme.error
+        hardwareStats.ramPercent > 0.70f -> Color(0xFFFFA726)
+        else -> Color(0xFF4CAF50)
+      }
+
+      val cpuColor = when {
+        hardwareStats.cpuUsagePercent > 70 -> MaterialTheme.colorScheme.error
+        hardwareStats.cpuUsagePercent > 30 -> Color(0xFFFFA726)
+        else -> Color(0xFF29B6F6)
+      }
+
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 4.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+          .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+      ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+          ) {
+            Text(
+              text = "Контекст: ~$estimatedTokens / $maxTokens ($tokenPercent%)$slidingHint",
+              fontSize = 11.sp,
+              fontWeight = FontWeight.Medium,
+              color = tokenColor
+            )
+            if (tokenPercent > 85) {
+              Text(stringResource(R.string.hud_context_full_warning), fontSize = 10.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+            }
+          }
+          LinearProgressIndicator(
+            progress = { tokenProgress },
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(3.dp)
+              .clip(RoundedCornerShape(2.dp)),
+            color = tokenColor,
+            trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+          )
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+              Text(
+                text = "ОЗУ: %.1f / %.1f ГБ".format(hardwareStats.usedRamGb, hardwareStats.totalRamGb),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              Text(
+                text = "${(hardwareStats.ramPercent * 100).toInt()}%",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = ramColor
+              )
+            }
+            LinearProgressIndicator(
+              progress = { hardwareStats.ramPercent },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp)),
+              color = ramColor,
+              trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+            )
+          }
+
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+              Text(
+                text = stringResource(R.string.hud_cpu_label),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              Text(
+                text = "${hardwareStats.cpuUsagePercent}%",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = cpuColor
+              )
+            }
+            LinearProgressIndicator(
+              progress = { hardwareStats.cpuUsagePercent / 100f },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp)),
+              color = cpuColor,
+              trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+            )
+          }
+        }
+      }
 
       MessageInputText(
         task = task,
@@ -744,6 +997,38 @@ fun ChatPanel(
       onBenchmarkClicked = { message, warmUpIterations, benchmarkIterations ->
         onBenchmarkClicked(selectedModel, message, warmUpIterations, benchmarkIterations)
       },
+    )
+  }
+
+  if (editingMessage != null) {
+    AlertDialog(
+      onDismissRequest = { editingMessage = null },
+      title = { Text("Редактирование текста") },
+      text = {
+        OutlinedTextField(
+          value = editingText,
+          onValueChange = { editingText = it },
+          modifier = Modifier.fillMaxWidth().height(220.dp),
+          shape = RoundedCornerShape(12.dp),
+        )
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            editingMessage?.let { msg ->
+              viewModel.editMessageContent(selectedModel, msg, editingText)
+            }
+            editingMessage = null
+          }
+        ) {
+          Text("Сохранить", fontWeight = FontWeight.Bold)
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { editingMessage = null }) {
+          Text("Отмена")
+        }
+      }
     )
   }
 }

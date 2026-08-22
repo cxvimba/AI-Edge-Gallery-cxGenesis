@@ -20,8 +20,10 @@ import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,10 +31,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,9 +49,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +64,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +72,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -73,6 +85,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.R
@@ -87,6 +100,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.min
+import androidx.core.net.toUri
 
 private val THEME_OPTIONS = listOf(Theme.THEME_AUTO, Theme.THEME_LIGHT, Theme.THEME_DARK)
 
@@ -94,12 +108,10 @@ private val THEME_OPTIONS = listOf(Theme.THEME_AUTO, Theme.THEME_LIGHT, Theme.TH
 @Composable
 fun SettingsDialog(
   curThemeOverride: Theme,
-  curFirebaseAnalytics: Boolean,
   modelManagerViewModel: ModelManagerViewModel,
   onDismissed: () -> Unit,
 ) {
   var selectedTheme by remember { mutableStateOf(curThemeOverride) }
-  var selectedFirebaseAnalytics by remember { mutableStateOf(curFirebaseAnalytics) }
   var hfToken by remember { mutableStateOf(modelManagerViewModel.getTokenStatusAndData().data) }
   val dateFormatter = remember {
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -137,9 +149,10 @@ fun SettingsDialog(
           )
           // Subtitle.
           Text(
-            "App version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            "App version: ${BuildConfig.VERSION_NAME} • Mod by cxvimba",
             style = labelSmallNarrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.offset(y = (-6).dp),
           )
         }
@@ -149,6 +162,66 @@ fun SettingsDialog(
           verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
           val context = LocalContext.current
+          val openGithubIntent = remember {
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/cxvimba"))
+          }
+
+          Card(
+            modifier = Modifier
+              .fillMaxWidth()
+              .clickable { context.startActivity(openGithubIntent) },
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            ),
+            border = androidx.compose.foundation.BorderStroke(
+              1.dp,
+              MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+            )
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+              ) {
+                Column {
+                  Text(
+                    text = stringResource(R.string.mod_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                  )
+                  Text(
+                    text = stringResource(R.string.mod_card_author),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                  )
+                }
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                  contentDescription = "GitHub cxvimba",
+                  tint = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.size(20.dp)
+                )
+              }
+
+              Spacer(modifier = Modifier.height(2.dp))
+              Text(
+                text = stringResource(R.string.mod_card_features),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 18.sp
+              )
+            }
+          }
+
           // Theme switcher.
           Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             Text(
@@ -171,12 +244,9 @@ fun SettingsDialog(
                     modelManagerViewModel.saveThemeOverride(theme)
 
                     // Update ui mode.
-                    //
-                    // This is necessary to make other Activities launched from MainActivity to have
-                    // the correct theme.
                     val uiModeManager =
                       context.applicationContext.getSystemService(Context.UI_MODE_SERVICE)
-                        as UiModeManager
+                              as UiModeManager
                     if (theme == Theme.THEME_AUTO) {
                       uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
                     } else if (theme == Theme.THEME_LIGHT) {
@@ -191,34 +261,6 @@ fun SettingsDialog(
               }
             }
           }
-
-            Row(
-              modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Column(
-                modifier = Modifier.weight(1f).padding(end = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-              ) {
-                Text(
-                  stringResource(R.string.settings_dialog_firebase_analytics_title),
-                  style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                )
-                Text(
-                  stringResource(R.string.settings_dialog_firebase_analytics_description),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-              Switch(
-                checked = selectedFirebaseAnalytics,
-                onCheckedChange = { checked ->
-                  selectedFirebaseAnalytics = checked
-                  modelManagerViewModel.saveFirebaseAnalytics(checked)
-                },
-              )
-            }
 
           // HF Token management.
           Column(
@@ -290,12 +332,12 @@ fun SettingsDialog(
                 Box(
                   modifier =
                     Modifier.border(
-                        width = if (isFocused) 2.dp else 1.dp,
-                        color =
-                          if (isFocused) MaterialTheme.colorScheme.primary
-                          else MaterialTheme.colorScheme.outline,
-                        shape = CircleShape,
-                      )
+                      width = if (isFocused) 2.dp else 1.dp,
+                      color =
+                        if (isFocused) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outline,
+                      shape = CircleShape,
+                    )
                       .height(40.dp),
                   contentAlignment = Alignment.CenterStart,
                 ) {
@@ -324,6 +366,45 @@ fun SettingsDialog(
             }
           }
 
+          var currentCacheBytes by remember {
+            mutableStateOf(calculateDirectorySize(context.cacheDir) + calculateDirectorySize(context.externalCacheDir))
+          }
+
+          Column(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+          ) {
+            Text(
+              "Кэш и временные файлы",
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            )
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+              Text(
+                text = "Временный кэш: ${formatCacheSize(currentCacheBytes)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+              OutlinedButton(
+                onClick = {
+                  val freedBytes = performCacheCleanup(context)
+                  currentCacheBytes = calculateDirectorySize(context.cacheDir) + calculateDirectorySize(context.externalCacheDir)
+                  android.widget.Toast.makeText(
+                    context,
+                    "Кэш очищен, освобождено ${formatCacheSize(freedBytes)}",
+                    android.widget.Toast.LENGTH_SHORT
+                  ).show()
+                },
+                enabled = currentCacheBytes > 0L
+              ) {
+                Text("Очистить")
+              }
+            }
+          }
+
           // Third party licenses.
           Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             Text(
@@ -332,8 +413,6 @@ fun SettingsDialog(
             )
             OutlinedButton(
               onClick = {
-                // Create an Intent to launch a license viewer that displays a list of
-                // third-party library names. Clicking a name will show its license content.
                 val intent = Intent(context, OssLicensesMenuActivity::class.java)
                 context.startActivity(intent)
               }
@@ -379,6 +458,30 @@ fun SettingsDialog(
   if (showTos) {
     AppTosDialog(onTosAccepted = { showTos = false }, viewingMode = true)
   }
+}
+
+private fun formatCacheSize(bytes: Long): String {
+  if (bytes <= 0) return "0 КБ"
+  val kb = bytes / 1024.0
+  val mb = kb / 1024.0
+  return if (mb >= 1.0) "%.1f МБ".format(mb) else "%.0f КБ".format(kb)
+}
+
+private fun calculateDirectorySize(dir: java.io.File?): Long {
+  if (dir == null || !dir.exists()) return 0L
+  var size = 0L
+  dir.listFiles()?.forEach { file ->
+    size += if (file.isDirectory) calculateDirectorySize(file) else file.length()
+  }
+  return size
+}
+
+private fun performCacheCleanup(context: Context): Long {
+  val bytesBefore = calculateDirectorySize(context.cacheDir) + calculateDirectorySize(context.externalCacheDir)
+  context.cacheDir?.deleteRecursively()
+  context.externalCacheDir?.deleteRecursively()
+  context.cacheDir?.mkdirs()
+  return bytesBefore
 }
 
 @StringRes

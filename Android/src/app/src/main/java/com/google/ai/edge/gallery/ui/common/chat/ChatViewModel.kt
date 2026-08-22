@@ -117,6 +117,82 @@ abstract class ChatViewModel(
     _uiState.update { it.copy(messagesByModel = newMessagesByModel) }
   }
 
+  fun deleteMessage(model: Model, message: ChatMessage) {
+    val curMessages = _uiState.value.messagesByModel[model.name]?.toMutableList() ?: return
+    val index = curMessages.indexOf(message)
+    if (index >= 0) {
+      if (message is ChatMessageText && message.side == ChatSide.AGENT && index > 0) {
+        val prevMsg = curMessages[index - 1]
+        if (prevMsg is ChatMessageThinking) {
+          curMessages.removeAt(index - 1)
+        }
+      }
+      curMessages.remove(message)
+
+      val newMap = _uiState.value.messagesByModel.toMutableMap()
+      newMap[model.name] = curMessages
+      _uiState.update { it.copy(messagesByModel = newMap) }
+    }
+  }
+
+
+  fun editMessageContent(model: Model, message: ChatMessageText, newContent: String) {
+    val curMessages = _uiState.value.messagesByModel[model.name]?.toMutableList() ?: return
+    val index = curMessages.indexOf(message)
+    if (index >= 0) {
+      curMessages[index] = ChatMessageText(
+        content = newContent,
+        side = message.side,
+        latencyMs = message.latencyMs,
+        isMarkdown = message.isMarkdown,
+        accelerator = message.accelerator,
+        hideSenderLabel = message.hideSenderLabel,
+      )
+      val newMap = _uiState.value.messagesByModel.toMutableMap()
+      newMap[model.name] = curMessages
+      _uiState.update { it.copy(messagesByModel = newMap) }
+    }
+    setIsResettingSession(true)
+  }
+
+  fun truncateAndGetPromptForRegenerate(model: Model, agentMessage: ChatMessage): ChatMessageText? {
+    val curMessages = _uiState.value.messagesByModel[model.name]?.toMutableList() ?: return null
+    val index = curMessages.indexOf(agentMessage)
+    if (index >= 0) {
+      var cutIndex = index
+      if (index > 0 && curMessages[index - 1] is ChatMessageThinking) {
+        cutIndex = index - 1
+      }
+
+      var userPrompt: ChatMessageText? = null
+      for (i in (cutIndex - 1) downTo 0) {
+        val msg = curMessages[i]
+        if (msg is ChatMessageText && msg.side == ChatSide.USER) {
+          userPrompt = msg
+          break
+        }
+      }
+
+      val truncated = curMessages.subList(0, cutIndex).toMutableList()
+      val newMap = _uiState.value.messagesByModel.toMutableMap()
+      newMap[model.name] = truncated
+      _uiState.update { it.copy(messagesByModel = newMap) }
+      return userPrompt
+    }
+    return null
+  }
+
+  fun truncateAfterUserMessage(model: Model, userMessage: ChatMessageText) {
+    val curMessages = _uiState.value.messagesByModel[model.name]?.toMutableList() ?: return
+    val index = curMessages.indexOf(userMessage)
+    if (index >= 0) {
+      val truncated = curMessages.subList(0, index + 1).toMutableList()
+      val newMap = _uiState.value.messagesByModel.toMutableMap()
+      newMap[model.name] = truncated
+      _uiState.update { it.copy(messagesByModel = newMap) }
+    }
+  }
+
   fun insertMessageAfter(model: Model, anchorMessage: ChatMessage, messageToAdd: ChatMessage) {
     val newMessagesByModel = _uiState.value.messagesByModel.toMutableMap()
     val newMessages = newMessagesByModel[model.name]?.toMutableList() ?: mutableListOf()
@@ -540,6 +616,17 @@ abstract class ChatViewModel(
     }
   }
 
+  fun renameSession(sessionId: String, newTitle: String) {
+    if (newTitle.isBlank()) return
+    viewModelScope.launch(Dispatchers.IO) {
+      val currentSessions = historySessions.value
+      val targetSession = currentSessions.find { it.sessionId == sessionId } ?: return@launch
+      val updatedSession = targetSession.toBuilder().setTitle(newTitle.trim()).build()
+
+      chatSessionRepository?.saveChatSession(updatedSession)
+    }
+  }
+
   /**
    * Deletes a chat session from persistent storage by its ID.
    *
@@ -552,6 +639,19 @@ abstract class ChatViewModel(
   /** Clears all saved chat sessions from persistent storage. */
   fun clearAllSessions(context: Context? = null) {
     viewModelScope.launch(Dispatchers.IO) { llmSessionManager?.clearAllSessions() }
+  }
+
+  fun restoreImportedSessions(sessions: List<ChatSessionProto>) {
+    viewModelScope.launch(Dispatchers.IO) {
+      for (session in sessions) {
+        llmSessionManager?.saveSessionHistory(
+          sessionId = session.sessionId,
+          messages = session.messagesList,
+          originalModel = session.originalModel,
+          taskId = session.taskId,
+        )
+      }
+    }
   }
 
   /** Maps the domain [ChatSide] enum to its corresponding proto representation. */

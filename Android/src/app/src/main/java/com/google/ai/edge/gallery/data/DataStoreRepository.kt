@@ -187,10 +187,7 @@ class DefaultDataStoreRepository(
    * so that `false` (default uninitialized value) evaluates to `true` (enabled).
    */
   override fun readFirebaseAnalytics(): Boolean {
-    return runBlocking {
-      val settings = dataStore.data.first()
-      !settings.disableFirebaseAnalytics
-    }
+    return false
   }
 
   override fun saveSecret(key: String, value: String) {

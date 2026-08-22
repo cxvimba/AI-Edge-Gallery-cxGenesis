@@ -1,16 +1,16 @@
 ---
 name: send-email
-description: Send an email.
+description: Отправка электронного письма (Email).
 ---
 
-# Send email
+# Отправка Email
 
-## Instructions
+## Инструкции
 
-Call the `run_intent` tool with the following exact parameters:
+Вызови инструмент `run_intent` со следующими параметрами:
 
-- intent: send_email
-- parameters: A JSON string with the following fields:
-  - extra_email: the email address to send the email to. String.
-  - extra_subject: the subject of the email. String.
-  - extra_text: the body of the email. String.
+- `intent`: send_email
+- `parameters`: JSON-строка со следующими полями:
+  - `extra_email`: адрес получателя (String).
+  - `extra_subject`: тема письма (String).
+  - `extra_text`: тело письма (String).

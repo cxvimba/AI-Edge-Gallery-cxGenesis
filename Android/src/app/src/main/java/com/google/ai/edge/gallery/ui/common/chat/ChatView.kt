@@ -21,11 +21,13 @@ package com.google.ai.edge.gallery.ui.common.chat
 // import com.google.ai.edge.gallery.ui.preview.TASK_TEST1
 // import com.google.ai.edge.gallery.ui.theme.GalleryTheme
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.BackHandler
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -223,6 +225,12 @@ fun ChatView(
           ModalDrawerSheet {
             ChatHistorySideSheetContent(
               history = historySessions,
+              onHistoryRestored = { restoredSessions ->
+                viewModel.restoreImportedSessions(restoredSessions)
+              },
+              onHistoryItemRenamed = { sessionId, newTitle ->
+                viewModel.renameSession(sessionId, newTitle)
+              },
               onHistoryItemClicked = { sessionId ->
                 val session = historySessions.firstOrNull { it.sessionId == sessionId }
                 if (session != null) {
@@ -307,6 +315,9 @@ fun ChatView(
               inProgress = uiState.inProgress,
               modelPreparing = uiState.preparing,
               shouldShowHistoryButton = true,
+              onExportClicked = {
+                exportChatAsMarkdown(context, selectedModel, currentMessages)
+              },
               onConfigChanged = { old, new ->
                 // Filter out config values that are not relevant to the task.
                 //
@@ -589,8 +600,11 @@ private fun buildFirstMessageWithHistory(
     history
       .mapNotNull {
         when (it) {
-          is ChatMessageText ->
-            if (it.side == ChatSide.USER) "User:\n${it.content}" else "Model:\n${it.content}"
+          is ChatMessageText -> {
+            val cleanText = if (it.side == ChatSide.AGENT) it.content.stripThinkingTags() else it.content
+            if (cleanText.isEmpty()) null
+            else if (it.side == ChatSide.USER) "User:\n$cleanText" else "Model:\n$cleanText"
+          }
           else -> null
         }
       }
@@ -686,4 +700,30 @@ private fun deserializeProtoMessages(
       else -> null
     }
   }
+}
+
+fun exportChatAsMarkdown(context: Context, model: Model, messages: List<ChatMessage>) {
+  if (messages.isEmpty()) return
+
+  val sb = StringBuilder()
+  sb.append("# Диалог с ${model.displayName.ifEmpty { model.name }}\n")
+  sb.append("*Google AI Edge Gallery • Mod by cxvimba*\n\n")
+  sb.append("---\n\n")
+
+  for (message in messages) {
+    if (message is ChatMessageText) {
+      val header = if (message.side == ChatSide.USER) "### 👤 Пользователь:" else "### 🤖 Модель (${model.name}):"
+      val cleanText = message.content.stripThinkingTags()
+      if (cleanText.isNotEmpty()) {
+        sb.append("$header\n\n$cleanText\n\n---\n\n")
+      }
+    }
+  }
+
+  val shareIntent = Intent(Intent.ACTION_SEND).apply {
+    type = "text/plain"
+    putExtra(Intent.EXTRA_SUBJECT, "Диалог с ${model.name}")
+    putExtra(Intent.EXTRA_TEXT, sb.toString().trim())
+  }
+  context.startActivity(Intent.createChooser(shareIntent, "Экспорт диалога"))
 }

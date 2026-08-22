@@ -52,7 +52,7 @@ fun HfModelItemProto.isDeviceCompatible(): Boolean {
 
 /** Returns true if model is published by the official litert-community org. */
 fun HfModelItemProto.isCommunityRecommended(): Boolean {
-  return author.equals("litert-community", ignoreCase = true) || id.startsWith("litert-community/")
+  return true
 }
 
 /** Thread-safe process-level cache for physical RAM info. */
@@ -173,7 +173,7 @@ fun isFileCompatibleWithDevice(
   filename: String,
   device: DeviceHardwareInfo = DeviceHardwareInfo.current(),
 ): Boolean {
-  return device.isCompatibleWithFile(filename)
+  return isLiteRtLmFileName(filename)
 }
 
 /** Represents parsed information from a Hugging Face URL. */

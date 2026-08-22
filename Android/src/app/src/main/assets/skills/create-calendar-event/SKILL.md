@@ -1,22 +1,22 @@
 ---
 name: create-calendar-event
-description: Create a calendar event.
+description: Создание события в системном календаре.
 ---
 
-# Create calendar event
+# Создание события календаря
 
-## Instructions
-To schedule an event, you must follow these exact steps:
-1. First, call the `run_intent` tool with `intent` as `get_current_date_and_time` and `parameters` as `{}` to get the user's local date, time, and the current day of the week.
-2. Before creating the event, you must explicitly calculate the exact date in your response. Write out:
-    - Today's exact date and day of the week.
-    - The target day or relative time requested by the user (e.g., "tomorrow", "this Friday").
-    - The exact number of days you need to add to today's date.
-    - The final calculated dates, ensuring you correctly roll over to the next month or year if the added days exceed the days in the current month.
-3. Once you have calculated the correct dates, call the `run_intent` tool with the following exact parameters:
-    - `intent`: create_calendar_event
-    - `parameters`: A JSON string with the following fields:
-        - `title`: the title of the event. String.
-        - `description`: the description of the event. String.
-        - `begin_time`: the start time of the event in YYYY-MM-DDTHH:MM:SS format. String.
-        - `end_time`: the end time of the event in YYYY-MM-DDTHH:MM:SS format. String.
+## Инструкции
+Чтобы запланировать событие, строго следуй этим шагам:
+1. Сначала вызови инструмент `run_intent` с `intent` равным `get_current_date_and_time` и `parameters` равным `{}` для получения текущей даты, времени и дня недели пользователя.
+2. Перед созданием события явно рассчитай точную дату в тексте своего ответа. Напиши:
+   - Точную сегодняшнюю дату и день недели.
+   - Целевой день или относительное время запроса (например: «завтра», «в эту пятницу»).
+   - Точное количество дней, которое нужно прибавить к сегодняшней дате.
+   - Итоговые рассчитанные даты (учитывая переход на следующий месяц или год, если число дней превышает количество дней в текущем месяце).
+3. После расчета дат вызови инструмент `run_intent` со следующими точными параметрами:
+   - `intent`: create_calendar_event
+   - `parameters`: JSON-строка со следующими полями:
+      - `title`: название события (String).
+      - `description`: описание события (String).
+      - `begin_time`: время начала события в формате YYYY-MM-DDTHH:MM:SS (String).
+      - `end_time`: время окончания события в формате YYYY-MM-DDTHH:MM:SS (String).

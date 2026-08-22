@@ -36,8 +36,8 @@ android {
     applicationId = "com.google.aiedge.gallery"
     minSdk = 31
     targetSdk = 37
-    versionCode = 41
-    versionName = "1.0.19"
+    versionCode = 1
+    versionName = "1.0.19.1"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
@@ -73,7 +73,8 @@ android {
 }
 
 dependencies {
-  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
   implementation(platform(libs.androidx.compose.bom))

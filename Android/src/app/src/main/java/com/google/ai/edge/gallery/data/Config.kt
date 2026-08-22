@@ -131,6 +131,18 @@ object ConfigKeys {
     ConfigKey("decode_tokens", "Decode tokens", R.string.config_label_decode_tokens)
   val NUMBER_OF_RUNS =
     ConfigKey("number_of_runs", "Number of runs", R.string.config_label_number_of_runs)
+  val ENABLE_SLIDING_WINDOW =
+    ConfigKey(
+      "enable_sliding_window",
+      "Скользящее окно контекста",
+      R.string.config_label_enable_sliding_window
+    )
+  val SLIDING_WINDOW_SIZE =
+    ConfigKey(
+      "sliding_window_size",
+      "Размер окна (сообщений)",
+      R.string.config_label_sliding_window_size
+    )
 }
 
 /**
@@ -283,56 +295,78 @@ fun createLlmChatConfigs(
   supportThinking: Boolean = false,
   supportSpeculativeDecoding: Boolean = false,
 ): List<Config> {
-  var maxTokensConfig: Config =
-    LabelConfig(key = ConfigKeys.MAX_TOKENS, defaultValue = "$defaultMaxToken")
-  if (defaultMaxContextLength != null) {
-    maxTokensConfig =
-      NumberSliderConfig(
-        key = ConfigKeys.MAX_TOKENS,
-        sliderMin = 2000f,
-        sliderMax = defaultMaxContextLength.toFloat(),
-        defaultValue = defaultMaxToken.toFloat(),
-        valueType = ValueType.INT,
-      )
+  val maxContext = defaultMaxContextLength?.toFloat() ?: 32768f
+  val maxTokensConfig: Config =
+    NumberSliderConfig(
+      key = ConfigKeys.MAX_TOKENS,
+      sliderMin = 512f,
+      sliderMax = maxContext.coerceAtLeast(32768f),
+      defaultValue = defaultMaxToken.toFloat().coerceIn(512f, 32768f),
+      valueType = ValueType.INT,
+      needReinitialization = true,
+    )
+
+  val effectiveAccelerators = if (!accelerators.contains(Accelerator.GPU)) {
+    listOf(Accelerator.GPU) + accelerators
+  } else {
+    accelerators
   }
+
   val configs =
     listOf(
-        maxTokensConfig,
-        NumberSliderConfig(
-          key = ConfigKeys.TOPK,
-          sliderMin = 1f,
-          sliderMax = 100f,
-          defaultValue = defaultTopK.toFloat(),
-          valueType = ValueType.INT,
-        ),
-        NumberSliderConfig(
-          key = ConfigKeys.TOPP,
-          sliderMin = 0.0f,
-          sliderMax = 1.0f,
-          defaultValue = defaultTopP,
-          valueType = ValueType.FLOAT,
-        ),
-        NumberSliderConfig(
-          key = ConfigKeys.TEMPERATURE,
-          sliderMin = 0.0f,
-          sliderMax = 2.0f,
-          defaultValue = defaultTemperature,
-          valueType = ValueType.FLOAT,
-        ),
-        SegmentedButtonConfig(
-          key = ConfigKeys.ACCELERATOR,
-          defaultValue = accelerators[0].label,
-          options = accelerators.map { it.label },
-        ),
-      )
-      .toMutableList()
+      maxTokensConfig,
+      NumberSliderConfig(
+        key = ConfigKeys.TOPK,
+        sliderMin = 1f,
+        sliderMax = 100f,
+        defaultValue = defaultTopK.toFloat(),
+        valueType = ValueType.INT,
+      ),
+      NumberSliderConfig(
+        key = ConfigKeys.TOPP,
+        sliderMin = 0.0f,
+        sliderMax = 1.0f,
+        defaultValue = defaultTopP,
+        valueType = ValueType.FLOAT,
+      ),
+      NumberSliderConfig(
+        key = ConfigKeys.TEMPERATURE,
+        sliderMin = 0.0f,
+        sliderMax = 2.0f,
+        defaultValue = defaultTemperature,
+        valueType = ValueType.FLOAT,
+      ),
+      SegmentedButtonConfig(
+        key = ConfigKeys.ACCELERATOR,
+        defaultValue = Accelerator.GPU.label,
+        options = effectiveAccelerators.map { it.label }.distinct(),
+      ),
+    ).toMutableList()
+
+  configs.add(
+    BooleanSwitchConfig(
+      key = ConfigKeys.ENABLE_SLIDING_WINDOW,
+      defaultValue = false,
+      needReinitialization = false,
+    )
+  )
+  configs.add(
+    NumberSliderConfig(
+      key = ConfigKeys.SLIDING_WINDOW_SIZE,
+      sliderMin = 2f,
+      sliderMax = 30f,
+      defaultValue = 8f,
+      valueType = ValueType.INT,
+      needReinitialization = false,
+    )
+  )
 
   if (supportThinking) {
     configs.add(BooleanSwitchConfig(key = ConfigKeys.ENABLE_THINKING, defaultValue = false))
   }
   if (supportSpeculativeDecoding) {
     configs.add(
-      BooleanSwitchConfig(key = ConfigKeys.ENABLE_SPECULATIVE_DECODING, defaultValue = false)
+      BooleanSwitchConfig(key = ConfigKeys.ENABLE_SPECULATIVE_DECODING, defaultValue = true)
     )
   }
   return configs

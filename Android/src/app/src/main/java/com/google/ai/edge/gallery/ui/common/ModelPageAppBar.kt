@@ -21,13 +21,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.GalleryEvent
@@ -61,6 +67,7 @@ import com.google.ai.edge.gallery.data.RuntimeType
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.convertValueToTargetType
 import com.google.ai.edge.gallery.firebaseAnalytics
+import com.google.ai.edge.gallery.ui.common.chat.WallpaperDialog
 import com.google.ai.edge.gallery.ui.modelmanager.ModelInitializationStatusType
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
 
@@ -85,8 +92,11 @@ fun ModelPageAppBar(
   onSystemPromptChanged: (String) -> Unit = {},
   shouldShowHistoryButton: Boolean = false,
   onHistoryClicked: (Model) -> Unit = {},
+  onExportClicked: () -> Unit = {},
 ) {
   var showConfigDialog by remember { mutableStateOf(false) }
+  var showWallpaperDialog by remember { mutableStateOf(false) }
+
   val modelManagerUiState by modelManagerViewModel.uiState.collectAsState()
   val context = LocalContext.current
   val curDownloadStatus = modelManagerUiState.modelDownloadStatus[model.name]
@@ -98,42 +108,36 @@ fun ModelPageAppBar(
 
   CenterAlignedTopAppBar(
     title = {
-      Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        // Task type.
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          val tintColor =
-            if (useThemeColor) MaterialTheme.colorScheme.onSurface
-            else getTaskIconColor(task = task)
-          Icon(
-            task.icon ?: ImageVector.vectorResource(task.iconVectorResourceId!!),
-            tint = tintColor,
-            modifier = Modifier.size(24.dp),
-            contentDescription = null,
+        val tintColor =
+          if (useThemeColor) MaterialTheme.colorScheme.onSurface
+          else getTaskIconColor(task = task)
+        Icon(
+          task.icon ?: ImageVector.vectorResource(task.iconVectorResourceId!!),
+          tint = tintColor,
+          modifier = Modifier.size(22.dp),
+          contentDescription = null,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            text = task.label,
+            style = MaterialTheme.typography.titleMedium,
+            color = tintColor,
+            fontWeight = FontWeight.SemiBold,
           )
-          Text(task.label, style = MaterialTheme.typography.titleMedium, color = tintColor)
-        }
-
-        // Model chips pager.
-        if (!hideModelSelector) {
-          val enableModelPickerChip = !isModelInitializing && !inProgress
-          ModelPickerChip(
-            enabled = enableModelPickerChip,
-            task = task,
-            initialModel = model,
-            modelManagerViewModel = modelManagerViewModel,
-            onModelSelected = onModelSelected,
+          Text(
+            text = " • cxGenesis",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
           )
         }
       }
     },
     modifier = modifier,
-    // The back button.
     navigationIcon = {
       val enableBackButton = !isModelInitializing && !inProgress
       IconButton(onClick = onBackClicked, enabled = enableBackButton) {
@@ -143,57 +147,106 @@ fun ModelPageAppBar(
         )
       }
     },
-    // The config button for the model (if existed).
     actions = {
       val downloadSucceeded = curDownloadStatus?.status == ModelDownloadStatusType.SUCCEEDED
       val showConfigButton = model.configs.isNotEmpty() && downloadSucceeded
-      Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-        var configButtonOffset = 0.dp
-        if (showConfigButton && shouldShowHistoryButton) {
-          configButtonOffset = (-40).dp
+      val isReady = !isModelInitializing && !inProgress && isModelInitialized
+      var showMenu by remember { mutableStateOf(false) }
+
+      Box(contentAlignment = Alignment.Center) {
+        IconButton(
+          onClick = { showMenu = true },
+          enabled = isReady,
+          modifier = Modifier.size(40.dp).alpha(if (!isReady) 0.5f else 1f),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.GridView,
+            contentDescription = "Меню действий",
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp),
+          )
         }
-        if (showConfigButton) {
-          val enableConfigButton = !isModelInitializing && !inProgress && isModelInitialized
-          IconButton(
-            onClick = { showConfigDialog = true },
-            enabled = enableConfigButton,
-            modifier =
-              Modifier.offset(x = configButtonOffset).alpha(if (!enableConfigButton) 0.5f else 1f),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Tune,
-              contentDescription = stringResource(R.string.cd_model_settings_icon),
-              tint = MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.size(20.dp),
+
+        DropdownMenu(
+          expanded = showMenu,
+          onDismissRequest = { showMenu = false },
+          shape = RoundedCornerShape(12.dp),
+        ) {
+          if (downloadSucceeded) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.menu_export_markdown)) },
+              leadingIcon = {
+                Icon(
+                  Icons.Rounded.Share,
+                  contentDescription = null,
+                  modifier = Modifier.size(20.dp),
+                  tint = MaterialTheme.colorScheme.primary,
+                )
+              },
+              onClick = {
+                showMenu = false
+                onExportClicked()
+              },
             )
           }
-        }
-        if (downloadSucceeded && shouldShowHistoryButton) {
-          val enableHistoryButton =
-            !isModelInitializing && !modelPreparing && !inProgress && isModelInitialized
-          IconButton(
-            onClick = { onHistoryClicked(model) },
-            enabled = enableHistoryButton,
-            modifier = Modifier.alpha(if (!enableHistoryButton) 0.5f else 1f),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.History,
-              contentDescription = stringResource(R.string.cd_chat_history),
-              tint = MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.size(20.dp),
+
+          if (showConfigButton) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.menu_model_settings)) },
+              leadingIcon = {
+                Icon(
+                  Icons.Rounded.Tune,
+                  contentDescription = null,
+                  modifier = Modifier.size(20.dp),
+                  tint = MaterialTheme.colorScheme.primary,
+                )
+              },
+              onClick = {
+                showMenu = false
+                showConfigDialog = true
+              },
             )
           }
+
+          if (downloadSucceeded && shouldShowHistoryButton) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.menu_chat_history)) },
+              leadingIcon = {
+                Icon(
+                  Icons.Rounded.History,
+                  contentDescription = null,
+                  modifier = Modifier.size(20.dp),
+                  tint = MaterialTheme.colorScheme.primary,
+                )
+              },
+              onClick = {
+                showMenu = false
+                onHistoryClicked(model)
+              },
+            )
+          }
+
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.menu_chat_wallpaper)) },
+            leadingIcon = {
+              Icon(
+                Icons.Rounded.Image,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+              )
+            },
+            onClick = {
+              showMenu = false
+              showWallpaperDialog = true
+            },
+          )
         }
       }
     },
   )
 
-  // Config dialog.
   if (showConfigDialog) {
-    // Remove the reset conversation turn count config for non-tiny-garden tasks.
-    //
-    // This may happen when user imports a model with "enable tiny garden" turned on and use the
-    // model in another non-tiny-garden task.
     val modelConfigs = model.configs.toMutableList()
     if (task.id != BuiltInTaskId.LLM_TINY_GARDEN) {
       modelConfigs.removeIf { it.key == ConfigKeys.RESET_CONVERSATION_TURN_COUNT }
@@ -202,17 +255,16 @@ fun ModelPageAppBar(
       modelConfigs.removeIf { it.key == ConfigKeys.ENABLE_THINKING }
     }
     var supportsSpeculativeDecoding = false
-    // Check if the model file supports speculative decoding.
     try {
       com.google.ai.edge.litertlm.Capabilities(model.getPath(context)).use {
         supportsSpeculativeDecoding = it.hasSpeculativeDecodingSupport()
       }
     } catch (e: Exception) {
-      // Ignore exceptions and assume not supported.
+      // Ignore
     }
     if (
       !supportsSpeculativeDecoding ||
-        !task.allowCapability(ModelCapability.SPECULATIVE_DECODING, model)
+      !task.allowCapability(ModelCapability.SPECULATIVE_DECODING, model)
     ) {
       modelConfigs.removeIf { it.key == ConfigKeys.ENABLE_SPECULATIVE_DECODING }
     }
@@ -222,11 +274,7 @@ fun ModelPageAppBar(
       initialValues = model.configValues,
       onDismissed = { showConfigDialog = false },
       onOk = { curConfigValues, oldSystemPrompt, newSystemPrompt ->
-        // Hide config dialog.
         showConfigDialog = false
-
-        // Check if the configs are changed or not. Also check if the model needs to be
-        // re-initialized.
         var same = true
         var needReinitialization = false
         for (config in modelConfigs) {
@@ -270,7 +318,6 @@ fun ModelPageAppBar(
           return@ConfigDialog
         }
 
-        // Save the config values to Model.
         val oldConfigValues = model.configValues
         model.prevConfigValues = oldConfigValues
         model.configValues = curConfigValues
@@ -281,7 +328,6 @@ fun ModelPageAppBar(
         modelManagerViewModel.updateConfigValuesUpdateTrigger()
 
         if (!task.handleModelConfigChangesInTask) {
-          // Force to re-initialize the model with the new configs.
           if (needReinitialization) {
             modelManagerViewModel.initializeModel(
               context = context,
@@ -295,16 +341,22 @@ fun ModelPageAppBar(
               },
             )
           }
-
-          // Notify.
           onConfigChanged(oldConfigValues, model.configValues)
         }
       },
-      // AICore doesn't support system prompt yet.
       showSystemPromptEditorTab =
         allowEditingSystemPrompt && model.runtimeType != RuntimeType.AICORE,
       defaultSystemPrompt = task.defaultSystemPrompt,
       curSystemPrompt = curSystemPrompt,
+    )
+  }
+
+  if (showWallpaperDialog) {
+    WallpaperDialog(
+      onDismiss = { showWallpaperDialog = false },
+      onWallpaperChanged = {
+        // Игнорчик
+      },
     )
   }
 }

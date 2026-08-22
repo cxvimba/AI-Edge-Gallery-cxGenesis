@@ -1,21 +1,22 @@
 ---
 name: calculate-hash
-description: Calculate the hash of a given text.
+description: Вычисление хэша переданного текста.
 ---
 
-# Calculate hash
+# Вычисление хэша
 
-This skill calculates the hash of a given text.
+Этот навык вычисляет криптографический хэш указанного текста.
 
-## Examples
+## Примеры вызова
 
-* "Calculate hash of..."
-* "What is the hash of..."
+* "Вычисли хэш строки..."
+* "Посчитай хэш для..."
+* "Какой хэш у текста..."
 
-## Instructions
+## Инструкции
 
-Call the `run_js` tool with the following exact parameters:
+Вызови инструмент `run_js` со следующими точными параметрами:
 
 - script name: `index.html`
-- data: A JSON string with the following field
-  - text: the text to calculate hash for
+- data: JSON-строка со следующим полем:
+  - text: текст, для которого нужно рассчитать хэш

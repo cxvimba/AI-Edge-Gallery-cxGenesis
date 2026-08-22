@@ -53,16 +53,22 @@ fun MessageBodyText(
     }
   } else if (message.side == ChatSide.AGENT) {
     val cdResponse = stringResource(R.string.cd_model_response_text)
+
+    val textToRender = if (inProgress) {
+      "${message.content} ▍"
+    } else {
+      message.content
+    }
+
     if (message.isMarkdown) {
       BufferedFadingMarkdownText(
-        text = message.content,
+        text = textToRender,
         inProgress = inProgress,
         modifier =
           Modifier.padding(vertical = 12.dp).padding(horizontal = horizontalPadding).semantics(
             mergeDescendants = true
           ) {
             contentDescription = cdResponse
-            // Only announce when message is complete.
             if (!inProgress) {
               liveRegion = LiveRegionMode.Polite
             }
@@ -71,13 +77,12 @@ fun MessageBodyText(
     } else {
       SelectionContainer {
         Text(
-          message.content,
+          text = textToRender,
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurface,
           modifier =
             Modifier.padding(vertical = 12.dp).padding(horizontal = horizontalPadding).semantics {
               contentDescription = cdResponse
-              // Only announce when message is complete.
               if (!inProgress) {
                 liveRegion = LiveRegionMode.Polite
               }
