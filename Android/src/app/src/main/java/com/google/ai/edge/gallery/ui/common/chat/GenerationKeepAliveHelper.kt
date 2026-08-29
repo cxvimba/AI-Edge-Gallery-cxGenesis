@@ -48,7 +48,7 @@ object GenerationKeepAliveHelper {
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Google AI Edge • Mod by cxvimba")
+                .setContentTitle("Google AI Edge • cxGenesis")
                 .setContentText("Модель $modelName генерирует ответ...")
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)

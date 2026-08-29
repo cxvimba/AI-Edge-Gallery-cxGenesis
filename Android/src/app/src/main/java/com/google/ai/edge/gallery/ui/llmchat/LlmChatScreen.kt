@@ -55,6 +55,8 @@ import com.google.ai.edge.gallery.ui.common.chat.convertToLitertMessage
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
 import com.google.ai.edge.gallery.ui.theme.emptyStateContent
 import com.google.ai.edge.gallery.ui.theme.emptyStateTitle
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "AGLlmChatScreen"
 
@@ -303,41 +305,56 @@ fun ChatViewWrapper(
     },
     onRunAgainClicked = { model, message ->
       if (message is ChatMessageText) {
-        val currentChatMessages = viewModel.uiState.value.messagesByModel[model.name] ?: emptyList()
-        val litertMessages = currentChatMessages.mapNotNull { convertToLitertMessage(it) }
-        val historyBeforePrompt = if (litertMessages.isNotEmpty()) litertMessages.dropLast(1) else emptyList()
-        viewModel.resetSession(
-          task = task,
-          model = model,
-          systemInstruction = curSystemPrompt,
-          supportImage = showImagePicker,
-          supportAudio = showAudioPicker,
-          initialMessages = historyBeforePrompt,
-          clearHistory = false,
-        )
-        GenerationKeepAliveHelper.startKeepAlive(context, model.displayName.ifEmpty { model.name })
-        viewModel.generateResponse(
-          model = model,
-          input = message.content,
-          images = mutableListOf(),
-          audioMessages = mutableListOf(),
-          onFirstToken = onFirstToken,
-          onDone = {
-            GenerationKeepAliveHelper.stopKeepAlive(context)
-            onGenerateResponseDone(model)
-          },
-          onError = { errorMessage ->
-            GenerationKeepAliveHelper.stopKeepAlive(context, notifyCompletion = false)
-            viewModel.handleError(
-              context = context,
-              task = task,
-              model = model,
-              errorMessage = errorMessage,
-              modelManagerViewModel = modelManagerViewModel,
-            )
-          },
-          allowThinking = task.allowCapability(ModelCapability.LLM_THINKING, model),
-        )
+        scope.launch {
+          GenerationKeepAliveHelper.startKeepAlive(context, model.displayName.ifEmpty { model.name })
+          val currentChatMessages = viewModel.uiState.value.messagesByModel[model.name] ?: emptyList()
+          val msgIndex = currentChatMessages.indexOf(message)
+
+          val attachedImages = mutableListOf<Bitmap>()
+          if (msgIndex > 0) {
+            val prevMsg = currentChatMessages[msgIndex - 1]
+            if (prevMsg is ChatMessageImage) {
+              attachedImages.addAll(prevMsg.bitmaps)
+            }
+          }
+
+          val cutOffIndex = if (msgIndex > 0 && currentChatMessages[msgIndex - 1] is ChatMessageImage) msgIndex - 1 else msgIndex
+          val historyMessages = if (cutOffIndex > 0) currentChatMessages.subList(0, cutOffIndex) else emptyList()
+          val litertMessages = historyMessages.mapNotNull { convertToLitertMessage(it) }
+
+          viewModel.resetSession(
+            task = task,
+            model = model,
+            systemInstruction = curSystemPrompt,
+            supportImage = showImagePicker,
+            supportAudio = showAudioPicker,
+            initialMessages = litertMessages,
+            clearHistory = false,
+          )
+          kotlinx.coroutines.delay(120.milliseconds)
+          viewModel.generateResponse(
+            model = model,
+            input = message.content,
+            images = attachedImages,
+            audioMessages = mutableListOf(),
+            onFirstToken = onFirstToken,
+            onDone = {
+              GenerationKeepAliveHelper.stopKeepAlive(context)
+              onGenerateResponseDone(model)
+            },
+            onError = { errorMessage ->
+              GenerationKeepAliveHelper.stopKeepAlive(context, notifyCompletion = false)
+              viewModel.handleError(
+                context = context,
+                task = task,
+                model = model,
+                errorMessage = errorMessage,
+                modelManagerViewModel = modelManagerViewModel,
+              )
+            },
+            allowThinking = task.allowCapability(ModelCapability.LLM_THINKING, model),
+          )
+        }
       }
     },
     onBenchmarkClicked = { _, _, _, _ -> },

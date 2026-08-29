@@ -792,7 +792,8 @@ fun ChatPanel(
 
       val hardwareStats by rememberLiveHardwareStats(context)
       val totalChars = messages.filterIsInstance<ChatMessageText>().sumOf { it.content.length }
-      val estimatedTokens = (totalChars / 3.5).toInt() + (imageCountToLastConfigChange * 512)
+      val totalImagesCount = messages.filterIsInstance<ChatMessageImage>().sumOf { it.bitmaps.size }
+      val estimatedTokens = (totalChars / 3.5).toInt() + (totalImagesCount * 512)
       val maxTokens = selectedModel.getIntConfigValue(ConfigKeys.MAX_TOKENS, 4096).coerceAtLeast(512)
       val tokenProgress = (estimatedTokens.toFloat() / maxTokens).coerceIn(0f, 1f)
       val tokenPercent = (tokenProgress * 100).toInt()

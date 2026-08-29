@@ -988,24 +988,7 @@ constructor(
 
         if (modelAllowlist == null) {
           // Load from github.
-          var version = BuildConfig.VERSION_NAME.replace(".", "_")
-          val url = getAllowlistUrl(version)
-          Log.d(TAG, "Loading model allowlist from internet. Url: $url")
-          val data = getJsonResponse<ModelAllowlist>(url = url)
-          modelAllowlist = data?.jsonObj
-
-          if (modelAllowlist == null) {
-            Log.w(TAG, "Failed to load model allowlist from internet. Trying to load it from disk")
-            modelAllowlist = readModelAllowlistFromDisk()
-          } else {
-            Log.d(TAG, "Done: loading model allowlist from internet")
-            saveModelAllowlistToDisk(modelAllowlistContent = data?.textContent ?: "{}")
-          }
-        }
-
-        if (modelAllowlist == null) {
-          _uiState.update { it.copy(loadingModelAllowlistError = "Failed to load model list") }
-          return@launch
+          modelAllowlist = fetchAllowlistWithCascadingFallback(BuildConfig.VERSION_NAME)
         }
 
         Log.d(TAG, "Allowlist: $modelAllowlist")
@@ -1608,6 +1591,39 @@ constructor(
         )
 
     return downloadedFileExists || unzippedDirectoryExists
+  }
+
+  private fun fetchAllowlistWithCascadingFallback(versionName: String): ModelAllowlist {
+    val exactVersion = versionName.replace(".", "_")
+    val baseVersion = versionName.split(".").take(3).joinToString("_")
+    val stableDefault = "1_0_19"
+
+    val candidates = listOf(exactVersion, baseVersion, stableDefault).distinct()
+
+    var result: ModelAllowlist? = null
+
+    for (ver in candidates) {
+      val url = "$ALLOWLIST_BASE_URL/$ver.json"
+      Log.d(TAG, "Попытка загрузки каталога моделей: $url")
+      try {
+        val data = getJsonResponse<ModelAllowlist>(url = url)
+        if (data?.jsonObj != null) {
+          result = data.jsonObj
+          saveModelAllowlistToDisk(modelAllowlistContent = data.textContent ?: "{}")
+          Log.d(TAG, "Успешно загружен каталог моделей для версии: $ver")
+          break
+        }
+      } catch (e: Exception) {
+        Log.w(TAG, "Не удалось загрузить каталог для $ver: ${e.message}")
+      }
+    }
+
+    if (result == null) {
+      Log.w(TAG, "Сеть недоступна, загружаем кэш моделей с диска")
+      result = readModelAllowlistFromDisk()
+    }
+
+    return result ?: ModelAllowlist(models = emptyList())
   }
 }
 

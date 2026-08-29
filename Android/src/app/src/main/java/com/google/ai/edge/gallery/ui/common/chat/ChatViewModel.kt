@@ -32,6 +32,7 @@ import com.google.ai.edge.gallery.proto.AudioMessageProto
 import com.google.ai.edge.gallery.proto.ChatMessageProto
 import com.google.ai.edge.gallery.proto.ChatSessionProto
 import com.google.ai.edge.gallery.proto.ChatSideProto
+import com.google.ai.edge.gallery.ui.llmchat.LlmChatModelHelper
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "AGChatViewModel"
 
@@ -106,6 +108,7 @@ abstract class ChatViewModel(
       ) ?: MutableStateFlow(emptyList())
 
   fun addMessage(model: Model, message: ChatMessage) {
+    isLoopAbortedMap[model.name] = false
     val newMessagesByModel = _uiState.value.messagesByModel.toMutableMap()
     val newMessages = newMessagesByModel[model.name]?.toMutableList() ?: mutableListOf()
     newMessagesByModel[model.name] = newMessages
@@ -277,17 +280,60 @@ abstract class ChatViewModel(
     _uiState.update { it.copy(messagesByModel = newMessagesByModel) }
   }
 
+  private val UNIVERSAL_WORD_LOOP_REGEX =
+    Regex("(?i)(\\b[\\p{L}]{2,}\\b)(?:[\\s\\-_,.]*\\1){20,}")
+  private val PHRASE_LOOP_REGEX =
+    Regex("(?i)(\\b[\\p{L}]{2,}[\\s\\-]+[\\p{L}]{2,}\\b)(?:[\\s\\-_,.]*\\1){10,}")
+  private val LETTER_LOOP_REGEX =
+    Regex("([\\p{L}])(?:\\1|[\\s\\-_,.]\\1){50,}")
+  private val isLoopAbortedMap = mutableMapOf<String, Boolean>()
+
   fun updateLastTextMessageContentIncrementally(
     model: Model,
     partialContent: String,
     latencyMs: Float,
   ) {
+    if (isLoopAbortedMap[model.name] == true) {
+      return
+    }
+
     val newMessagesByModel = _uiState.value.messagesByModel.toMutableMap()
     val newMessages = newMessagesByModel[model.name]?.toMutableList() ?: mutableListOf()
     if (newMessages.isNotEmpty()) {
       val lastMessage = newMessages.last()
       if (lastMessage is ChatMessageText) {
-        val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
+        val combinedText = "${lastMessage.content}${partialContent}"
+        if (
+          UNIVERSAL_WORD_LOOP_REGEX.containsMatchIn(combinedText) ||
+          PHRASE_LOOP_REGEX.containsMatchIn(combinedText) ||
+          LETTER_LOOP_REGEX.containsMatchIn(combinedText)
+        ) {
+          isLoopAbortedMap[model.name] = true
+
+          LlmChatModelHelper.stopResponse(model)
+
+          val cleanedText = combinedText
+            .replace(UNIVERSAL_WORD_LOOP_REGEX, "$1")
+            .replace(PHRASE_LOOP_REGEX, "$1")
+            .replace(LETTER_LOOP_REGEX, "$1")
+            .trimEnd('-', ' ', ',', '.', '—')
+
+          val patchedContent = "$cleanedText... "
+          val newLastMessage =
+            ChatMessageText(
+              content = processLlmResponse(response = patchedContent),
+              side = lastMessage.side,
+              latencyMs = latencyMs,
+              accelerator = lastMessage.accelerator,
+              hideSenderLabel = lastMessage.hideSenderLabel,
+            )
+          newMessages[newMessages.size - 1] = newLastMessage
+          newMessagesByModel[model.name] = newMessages
+          _uiState.update { it.copy(messagesByModel = newMessagesByModel, inProgress = false) }
+          return
+        }
+
+        val newContent = processLlmResponse(response = combinedText)
         val newLastMessage =
           ChatMessageText(
             content = newContent,
@@ -296,8 +342,7 @@ abstract class ChatViewModel(
             accelerator = lastMessage.accelerator,
             hideSenderLabel = lastMessage.hideSenderLabel,
           )
-        newMessages.removeAt(newMessages.size - 1)
-        newMessages.add(newLastMessage)
+        newMessages[newMessages.size - 1] = newLastMessage
       }
     }
     newMessagesByModel[model.name] = newMessages

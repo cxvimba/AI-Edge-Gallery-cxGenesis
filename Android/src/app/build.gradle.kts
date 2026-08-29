@@ -30,14 +30,14 @@ plugins {
 
 android {
   namespace = "com.google.ai.edge.gallery"
-  compileSdk = 35
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.cxvimba.cxgenesis"
     minSdk = 31
     targetSdk = 35
     versionCode = 1
-    versionName = "1.0.19.1-cxGenesis"
+    versionName = "1.0.19.1"
 
     manifestPlaceholders["appAuthRedirectScheme"] =
       "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"
