@@ -1116,6 +1116,35 @@ constructor(
             task.models.add(0, customE4B)
           }
         }
+
+        val fixedGemma3_1B_Url = "https://static.cd-mikusya.ru/downloads/Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm"
+        val fixedFileName = "Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm"
+        val fixedSize = 612368384L
+
+        for (i in _allowlistModels.indices) {
+          val m = _allowlistModels[i]
+          if (m.name.contains("Gemma3-1B", ignoreCase = true) || m.downloadFileName.contains("Gemma3-1B", ignoreCase = true)) {
+            _allowlistModels[i] = m.copy(
+              url = fixedGemma3_1B_Url,
+              downloadFileName = fixedFileName,
+              sizeInBytes = fixedSize
+            )
+          }
+        }
+
+        for (task in curTasks) {
+          for (i in task.models.indices) {
+            val m = task.models[i]
+            if (m.name.contains("Gemma3-1B", ignoreCase = true) || m.downloadFileName.contains("Gemma3-1B", ignoreCase = true)) {
+              task.models[i] = m.copy(
+                url = fixedGemma3_1B_Url,
+                downloadFileName = fixedFileName,
+                sizeInBytes = fixedSize
+              )
+            }
+          }
+        }
+
         processTasks()
 
         // Update UI state.
