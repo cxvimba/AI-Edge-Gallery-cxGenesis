@@ -672,22 +672,28 @@ constructor(
   }
 
   fun getModelUrlResponse(model: Model, accessToken: String? = null): Int {
-    try {
+    var connection: HttpURLConnection? = null
+    return try {
       if (model.url.isEmpty()) {
         return HttpURLConnection.HTTP_OK
       }
       val url = URL(model.url)
-      val connection = url.openConnection() as HttpURLConnection
-      if (accessToken != null) {
-        connection.setRequestProperty("Authorization", "Bearer $accessToken")
-      }
-      connection.connect()
+      connection =
+        (url.openConnection() as HttpURLConnection).apply {
+          requestMethod = "HEAD"
+          if (accessToken != null) {
+            setRequestProperty("Authorization", "Bearer $accessToken")
+          }
+          connect()
+        }
 
       // Report the result.
-      return connection.responseCode
+      connection.responseCode
     } catch (e: Exception) {
       Log.e(TAG, "$e")
-      return -1
+      -1
+    } finally {
+      connection?.disconnect()
     }
   }
 
@@ -1015,7 +1021,8 @@ constructor(
         )
         val curTasks = getActiveCustomTasks().map { it.task }
         val nameToModel = mutableMapOf<String, Model>()
-        for (allowedModel in modelAllowlist.models) {
+        for (rawAllowedModel in modelAllowlist.models) {
+          val allowedModel = resolvePublicAllowedModel(rawAllowedModel)
           if (allowedModel.disabled == true) {
             continue
           }
@@ -1081,7 +1088,7 @@ constructor(
                   "Мультимодальный анализ фото и поддержка контекста до 32k",
           learnMoreUrl = "https://huggingface.co/olekk/gemma-4-E4B-it-abliterated-litert-lm",
           url = "https://huggingface.co/olekk/gemma-4-E4B-it-abliterated-litert-lm/resolve/main/gemma-4-E4B-it-abliterated.litertlm",
-          sizeInBytes = 3650722201L,
+          sizeInBytes = 3659530240L,
           downloadFileName = "gemma-4-E4B-it-abliterated.litertlm",
           version = "1.0",
           isLlm = true,
@@ -1114,34 +1121,6 @@ constructor(
         for (task in curTasks) {
           if (task.id == BuiltInTaskId.LLM_CHAT || task.id == BuiltInTaskId.LLM_ASK_IMAGE || task.id == BuiltInTaskId.LLM_PROMPT_LAB) {
             task.models.add(0, customE4B)
-          }
-        }
-
-        val fixedGemma3_1B_Url = "https://static.cd-mikusya.ru/downloads/Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm"
-        val fixedFileName = "Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm"
-        val fixedSize = 612368384L
-
-        for (i in _allowlistModels.indices) {
-          val m = _allowlistModels[i]
-          if (m.name.contains("Gemma3-1B", ignoreCase = true) || m.downloadFileName.contains("Gemma3-1B", ignoreCase = true)) {
-            _allowlistModels[i] = m.copy(
-              url = fixedGemma3_1B_Url,
-              downloadFileName = fixedFileName,
-              sizeInBytes = fixedSize
-            )
-          }
-        }
-
-        for (task in curTasks) {
-          for (i in task.models.indices) {
-            val m = task.models[i]
-            if (m.name.contains("Gemma3-1B", ignoreCase = true) || m.downloadFileName.contains("Gemma3-1B", ignoreCase = true)) {
-              task.models[i] = m.copy(
-                url = fixedGemma3_1B_Url,
-                downloadFileName = fixedFileName,
-                sizeInBytes = fixedSize
-              )
-            }
           }
         }
 
@@ -1654,7 +1633,84 @@ constructor(
 
     return result ?: ModelAllowlist(models = emptyList())
   }
+
+  /**
+   * Replaces gated or unavailable upstream model sources with verified public mirrors so all
+   * allowlist models can be downloaded without HuggingFace OAuth.
+   */
+  private fun resolvePublicAllowedModel(
+    allowedModel: com.google.ai.edge.gallery.data.AllowedModel
+  ): com.google.ai.edge.gallery.data.AllowedModel {
+    val override =
+      PUBLIC_MODEL_OVERRIDES_BY_ID[allowedModel.modelId]
+        ?: PUBLIC_MODEL_OVERRIDES_BY_NAME[allowedModel.name]
+        ?: return allowedModel
+    return allowedModel.copy(
+      modelId = override.modelId ?: allowedModel.modelId,
+      modelFile = override.modelFile,
+      commitHash = override.commitHash ?: allowedModel.commitHash,
+      sizeInBytes = override.sizeInBytes,
+      url = override.url,
+      socToModelFiles = null,
+      updatableModelFiles = null,
+    )
+  }
 }
+
+private data class PublicModelOverride(
+  val modelFile: String,
+  val sizeInBytes: Long,
+  val modelId: String? = null,
+  val commitHash: String? = null,
+  val url: String? = null,
+)
+
+private val GEMMA3_1B_OVERRIDE =
+  PublicModelOverride(
+    modelId = "na5h13/Gemma3-1B-IT-litert-lm",
+    commitHash = "3fb724d651c1a4fb2fe6a8de168a0cc7dc9e2a2c",
+    modelFile = "gemma3-1b-it-int4.litertlm",
+    sizeInBytes = 584417280L,
+  )
+
+private val PUBLIC_MODEL_OVERRIDES_BY_ID =
+  mapOf(
+    "litert-community/Gemma3-1B-IT" to GEMMA3_1B_OVERRIDE,
+    "google/gemma-3n-E2B-it-litert-lm" to
+      PublicModelOverride(
+        modelId = "na5h13/gemma-3n-E2B-it-litert-lm",
+        commitHash = "fca31427882ead9c577dbc0a5f424f919807fa1e",
+        modelFile = "gemma-3n-E2B-it-int4.litertlm",
+        sizeInBytes = 3655827456L,
+      ),
+    "google/gemma-3n-E4B-it-litert-lm" to
+      PublicModelOverride(
+        modelId = "na5h13/gemma-3n-E4B-it-litert-lm",
+        commitHash = "2e34cf75ffb6b6740c7d91d305efa2ae304a4fa7",
+        modelFile = "gemma-3n-E4B-it-int4.litertlm",
+        sizeInBytes = 4919541760L,
+      ),
+    "litert-community/functiongemma-270m-ft-tiny-garden" to
+      PublicModelOverride(
+        modelFile = "tiny_garden_q8_ekv1024.litertlm",
+        sizeInBytes = 288964608L,
+        url =
+          "https://modelscope.cn/models/litert-community/functiongemma-270m-ft-tiny-garden/resolve/master/tiny_garden_q8_ekv1024.litertlm",
+      ),
+    "litert-community/functiongemma-270m-ft-mobile-actions" to
+      PublicModelOverride(
+        modelFile = "mobile_actions_q8_ekv1024.litertlm",
+        sizeInBytes = 288964608L,
+        url =
+          "https://modelscope.cn/models/litert-community/functiongemma-270m-ft-mobile-actions/resolve/master/mobile_actions_q8_ekv1024.litertlm",
+      ),
+  )
+
+private val PUBLIC_MODEL_OVERRIDES_BY_NAME =
+  mapOf(
+    "Gemma3-1B-IT" to GEMMA3_1B_OVERRIDE,
+    "Gemma3-1B-IT q4" to GEMMA3_1B_OVERRIDE,
+  )
 
 private fun getAllowlistUrl(version: String): String {
   return "$ALLOWLIST_BASE_URL/${version}.json"

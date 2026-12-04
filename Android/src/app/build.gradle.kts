@@ -36,8 +36,8 @@ android {
     applicationId = "com.cxvimba.cxgenesis"
     minSdk = 31
     targetSdk = 35
-    versionCode = 2
-    versionName = "1.0.19.2"
+    versionCode = 3
+    versionName = "1.0.19.3"
 
     manifestPlaceholders["appAuthRedirectScheme"] =
       "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"
